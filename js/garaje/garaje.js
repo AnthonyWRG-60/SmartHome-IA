@@ -17,201 +17,79 @@ const pillCamara = document.getElementById("pillCamara");
 const pillMicrofono = document.getElementById("pillMicrofono");
 const listaHistorial = document.getElementById("listaHistorial");
 
-let musicaCtx = null;
-let masterMusicaGain = null;
-let musicaIntervalo = null;
-let pasoActual = 0;
-
-function tocarNotaOcarina(tiempo, frecuencia, duracionSeg) {
-  const oscPrincipal = musicaCtx.createOscillator();
-  const oscArmonico = musicaCtx.createOscillator();
-  const vibratoOsc = musicaCtx.createOscillator();
-  const vibratoGain = musicaCtx.createGain();
-  const filtro = musicaCtx.createBiquadFilter();
-  const gain = musicaCtx.createGain();
-
-  oscPrincipal.type = "sine";
-  oscPrincipal.frequency.setValueAtTime(frecuencia, tiempo);
-
-  oscArmonico.type = "triangle";
-  oscArmonico.frequency.setValueAtTime(frecuencia, tiempo);
-
-  vibratoOsc.type = "sine";
-  vibratoOsc.frequency.setValueAtTime(5.4, tiempo);
-  vibratoGain.gain.setValueAtTime(0, tiempo);
-  vibratoGain.gain.linearRampToValueAtTime(5.5, tiempo + Math.min(0.35, duracionSeg * 0.6));
-
-  vibratoOsc.connect(vibratoGain);
-  vibratoGain.connect(oscPrincipal.frequency);
-  vibratoGain.connect(oscArmonico.frequency);
-
-  filtro.type = "lowpass";
-  filtro.frequency.setValueAtTime(2100, tiempo);
-
-  const gainArmonico = musicaCtx.createGain();
-  gainArmonico.gain.setValueAtTime(0.18, tiempo);
-
-  gain.gain.setValueAtTime(0.001, tiempo);
-  gain.gain.linearRampToValueAtTime(0.42, tiempo + 0.065);
-  gain.gain.setValueAtTime(0.38, tiempo + Math.max(0.08, duracionSeg - 0.09));
-  gain.gain.exponentialRampToValueAtTime(0.001, tiempo + duracionSeg + 0.04);
-
-  oscPrincipal.connect(filtro);
-  oscArmonico.connect(gainArmonico);
-  gainArmonico.connect(filtro);
-  filtro.connect(gain);
-  gain.connect(masterMusicaGain);
-
-  oscPrincipal.start(tiempo);
-  oscArmonico.start(tiempo);
-  vibratoOsc.start(tiempo);
-
-  oscPrincipal.stop(tiempo + duracionSeg + 0.05);
-  oscArmonico.stop(tiempo + duracionSeg + 0.05);
-  vibratoOsc.stop(tiempo + duracionSeg + 0.05);
-}
-
-function tocarArpaAcompanamiento(tiempo, frecuencia) {
-  const osc = musicaCtx.createOscillator();
-  const filtro = musicaCtx.createBiquadFilter();
-  const gain = musicaCtx.createGain();
-
-  osc.type = "triangle";
-  osc.frequency.setValueAtTime(frecuencia, tiempo);
-
-  filtro.type = "lowpass";
-  filtro.frequency.setValueAtTime(950, tiempo);
-
-  gain.gain.setValueAtTime(0.001, tiempo);
-  gain.gain.linearRampToValueAtTime(0.18, tiempo + 0.025);
-  gain.gain.exponentialRampToValueAtTime(0.001, tiempo + 0.85);
-
-  osc.connect(filtro);
-  filtro.connect(gain);
-  gain.connect(masterMusicaGain);
-
-  osc.start(tiempo);
-  osc.stop(tiempo + 0.88);
-}
+let sirenaCtx = null;
+let sirenaOsc = null;
+let sirenaGain = null;
+let sirenaIntervalo = null;
 
 function iniciarSonidoAlarma() {
   detenerSonidoAlarma();
   try {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!musicaCtx) {
-      musicaCtx = new AudioContextClass();
+    if (!sirenaCtx) {
+      sirenaCtx = new AudioContextClass();
     }
-    if (musicaCtx.state === "suspended") {
-      musicaCtx.resume();
+    if (sirenaCtx.state === "suspended") {
+      sirenaCtx.resume();
     }
 
-    masterMusicaGain = musicaCtx.createGain();
-    masterMusicaGain.gain.setValueAtTime(0.55, musicaCtx.currentTime);
-    masterMusicaGain.connect(musicaCtx.destination);
+    sirenaOsc = sirenaCtx.createOscillator();
+    const filtro = sirenaCtx.createBiquadFilter();
+    sirenaGain = sirenaCtx.createGain();
 
-    const pasoMs = 245;
-    const pasoSeg = pasoMs / 1000;
+    sirenaOsc.type = "sawtooth";
+    sirenaOsc.frequency.setValueAtTime(680, sirenaCtx.currentTime);
 
-    const partituraTapion = [
-      [880.00, 2, 146.83], [0, 0, 0],
-      [1174.66, 3, 220.00], [0, 0, 0], [0, 0, 0],
-      [1046.50, 1, 293.66],
-      [932.33, 2, 116.54], [0, 0, 0],
-      [880.00, 2, 174.61], [0, 0, 0],
+    filtro.type = "lowpass";
+    filtro.frequency.setValueAtTime(2200, sirenaCtx.currentTime);
 
-      [783.99, 4, 196.00], [0, 0, 0], [0, 0, 293.66], [0, 0, 0],
-      [880.00, 4, 220.00], [0, 0, 0], [0, 0, 329.63], [0, 0, 0],
+    sirenaGain.gain.setValueAtTime(0.001, sirenaCtx.currentTime);
+    sirenaGain.gain.exponentialRampToValueAtTime(0.18, sirenaCtx.currentTime + 0.08);
 
-      [698.46, 3, 174.61], [0, 0, 0], [0, 0, 220.00],
-      [783.99, 1, 261.63],
-      [880.00, 2, 196.00], [0, 0, 0],
-      [783.99, 2, 233.08], [0, 0, 0],
+    sirenaOsc.connect(filtro);
+    filtro.connect(sirenaGain);
+    sirenaGain.connect(sirenaCtx.destination);
 
-      [659.25, 6, 220.00], [0, 0, 0], [0, 0, 261.63], [0, 0, 0], [0, 0, 329.63], [0, 0, 0],
-      [0, 0, 220.00], [0, 0, 0],
+    sirenaOsc.start();
 
-      [880.00, 2, 146.83], [0, 0, 0],
-      [1174.66, 3, 220.00], [0, 0, 0], [0, 0, 0],
-      [1046.50, 1, 293.66],
-      [932.33, 2, 116.54], [0, 0, 0],
-      [880.00, 2, 174.61], [0, 0, 0],
-
-      [783.99, 4, 196.00], [0, 0, 0], [0, 0, 293.66], [0, 0, 0],
-      [880.00, 2, 220.00], [0, 0, 0],
-      [1046.50, 2, 261.63], [0, 0, 0],
-
-      [932.33, 3, 116.54], [0, 0, 0], [0, 0, 174.61],
-      [880.00, 1, 233.08],
-      [783.99, 2, 196.00], [0, 0, 0],
-      [698.46, 2, 174.61], [0, 0, 0],
-
-      [659.25, 3, 220.00], [0, 0, 0], [0, 0, 0],
-      [587.33, 5, 146.83], [0, 0, 0], [0, 0, 220.00], [0, 0, 293.66], [0, 0, 0],
-
-      [698.46, 2, 174.61], [0, 0, 0],
-      [783.99, 2, 261.63], [0, 0, 0],
-      [880.00, 4, 146.83], [0, 0, 0], [0, 0, 220.00], [0, 0, 0],
-
-      [783.99, 2, 196.00], [0, 0, 0],
-      [880.00, 2, 293.66], [0, 0, 0],
-      [932.33, 4, 116.54], [0, 0, 0], [0, 0, 174.61], [0, 0, 0],
-
-      [880.00, 2, 174.61], [0, 0, 0],
-      [932.33, 2, 233.08], [0, 0, 0],
-      [1046.50, 2, 130.81], [0, 0, 0],
-      [1174.66, 2, 196.00], [0, 0, 0],
-
-      [1046.50, 6, 130.81], [0, 0, 0], [0, 0, 196.00], [0, 0, 0], [0, 0, 261.63], [0, 0, 0],
-      [880.00, 2, 220.00], [0, 0, 0],
-
-      [932.33, 2, 116.54], [0, 0, 0],
-      [880.00, 2, 174.61], [0, 0, 0],
-      [783.99, 2, 196.00], [0, 0, 0],
-      [698.46, 2, 233.08], [0, 0, 0],
-
-      [783.99, 4, 196.00], [0, 0, 0], [0, 0, 293.66], [0, 0, 0],
-      [880.00, 4, 220.00], [0, 0, 0], [0, 0, 329.63], [0, 0, 0],
-
-      [698.46, 2, 174.61], [0, 0, 0],
-      [659.25, 2, 220.00], [0, 0, 0],
-      [587.33, 6, 146.83], [0, 0, 0], [0, 0, 220.00], [0, 0, 293.66], [0, 0, 0], [0, 0, 0]
-    ];
-
-    pasoActual = 0;
-
-    const tocarPaso = () => {
-      if (!musicaCtx || !masterMusicaGain) return;
-      const t = musicaCtx.currentTime + 0.015;
-      const [freqOcarina, duracionPasos, freqArpa] = partituraTapion[pasoActual % partituraTapion.length];
-
-      if (freqOcarina > 0 && duracionPasos > 0) {
-        tocarNotaOcarina(t, freqOcarina, duracionPasos * pasoSeg);
+    let subiendo = true;
+    const modularSirena = () => {
+      if (!sirenaCtx || !sirenaOsc) return;
+      const ahora = sirenaCtx.currentTime;
+      sirenaOsc.frequency.cancelScheduledValues(ahora);
+      sirenaOsc.frequency.setValueAtTime(sirenaOsc.frequency.value, ahora);
+      if (subiendo) {
+        sirenaOsc.frequency.exponentialRampToValueAtTime(1380, ahora + 0.42);
+      } else {
+        sirenaOsc.frequency.exponentialRampToValueAtTime(660, ahora + 0.42);
       }
-      if (freqArpa > 0) {
-        tocarArpaAcompanamiento(t, freqArpa);
-      }
-
-      pasoActual++;
+      subiendo = !subiendo;
     };
 
-    tocarPaso();
-    musicaIntervalo = setInterval(tocarPaso, pasoMs);
+    modularSirena();
+    sirenaIntervalo = setInterval(modularSirena, 430);
   } catch (err) {
     console.error(err);
   }
 }
 
 function detenerSonidoAlarma() {
-  if (musicaIntervalo) {
-    clearInterval(musicaIntervalo);
-    musicaIntervalo = null;
+  if (sirenaIntervalo) {
+    clearInterval(sirenaIntervalo);
+    sirenaIntervalo = null;
   }
-  if (masterMusicaGain) {
+  if (sirenaOsc) {
     try {
-      masterMusicaGain.gain.setValueAtTime(0, musicaCtx.currentTime);
-      masterMusicaGain.disconnect();
+      sirenaOsc.stop();
+      sirenaOsc.disconnect();
     } catch (e) {}
-    masterMusicaGain = null;
+    sirenaOsc = null;
+  }
+  if (sirenaGain) {
+    try {
+      sirenaGain.disconnect();
+    } catch (e) {}
+    sirenaGain = null;
   }
 }
 
@@ -566,8 +444,8 @@ document.addEventListener("pointerdown", () => {
   if (audioCtx && audioCtx.state === "suspended") {
     audioCtx.resume();
   }
-  if (musicaCtx && musicaCtx.state === "suspended") {
-    musicaCtx.resume();
+  if (sirenaCtx && sirenaCtx.state === "suspended") {
+    sirenaCtx.resume();
   }
 }, { once: true });
 
