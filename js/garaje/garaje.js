@@ -17,79 +17,204 @@ const pillCamara = document.getElementById("pillCamara");
 const pillMicrofono = document.getElementById("pillMicrofono");
 const listaHistorial = document.getElementById("listaHistorial");
 
-let sirenaCtx = null;
-let sirenaOsc = null;
-let sirenaGain = null;
-let sirenaIntervalo = null;
+let musicaCtx = null;
+let masterMusicaGain = null;
+let ruidoBuffer = null;
+let musicaIntervalo = null;
+let pasoActual = 0;
+
+function crearBufferRuido(ctx) {
+  const longitud = ctx.sampleRate * 0.5;
+  const buffer = ctx.createBuffer(1, longitud, ctx.sampleRate);
+  const datos = buffer.getChannelData(0);
+  for (let i = 0; i < longitud; i++) {
+    datos[i] = Math.random() * 2 - 1;
+  }
+  return buffer;
+}
+
+function dispararKick(tiempo) {
+  const osc = musicaCtx.createOscillator();
+  const gain = musicaCtx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(155, tiempo);
+  osc.frequency.exponentialRampToValueAtTime(42, tiempo + 0.14);
+
+  gain.gain.setValueAtTime(0.85, tiempo);
+  gain.gain.exponentialRampToValueAtTime(0.001, tiempo + 0.28);
+
+  osc.connect(gain);
+  gain.connect(masterMusicaGain);
+  osc.start(tiempo);
+  osc.stop(tiempo + 0.29);
+}
+
+function dispararHiHat(tiempo, abierto = false) {
+  const source = musicaCtx.createBufferSource();
+  source.buffer = ruidoBuffer;
+
+  const filtro = musicaCtx.createBiquadFilter();
+  filtro.type = "highpass";
+  filtro.frequency.setValueAtTime(7500, tiempo);
+
+  const gain = musicaCtx.createGain();
+  const duracion = abierto ? 0.16 : 0.05;
+  gain.gain.setValueAtTime(abierto ? 0.24 : 0.12, tiempo);
+  gain.gain.exponentialRampToValueAtTime(0.001, tiempo + duracion);
+
+  source.connect(filtro);
+  filtro.connect(gain);
+  gain.connect(masterMusicaGain);
+  source.start(tiempo);
+  source.stop(tiempo + duracion + 0.01);
+}
+
+function dispararClap(tiempo) {
+  const source = musicaCtx.createBufferSource();
+  source.buffer = ruidoBuffer;
+
+  const filtro = musicaCtx.createBiquadFilter();
+  filtro.type = "bandpass";
+  filtro.frequency.setValueAtTime(1400, tiempo);
+  filtro.Q.setValueAtTime(1.2, tiempo);
+
+  const gain = musicaCtx.createGain();
+  gain.gain.setValueAtTime(0.38, tiempo);
+  gain.gain.exponentialRampToValueAtTime(0.001, tiempo + 0.17);
+
+  source.connect(filtro);
+  filtro.connect(gain);
+  gain.connect(masterMusicaGain);
+  source.start(tiempo);
+  source.stop(tiempo + 0.18);
+}
+
+function dispararBajo(tiempo, frecuencia) {
+  const osc = musicaCtx.createOscillator();
+  const filtro = musicaCtx.createBiquadFilter();
+  const gain = musicaCtx.createGain();
+
+  osc.type = "sawtooth";
+  osc.frequency.setValueAtTime(frecuencia, tiempo);
+
+  filtro.type = "lowpass";
+  filtro.frequency.setValueAtTime(680, tiempo);
+  filtro.frequency.exponentialRampToValueAtTime(160, tiempo + 0.18);
+  filtro.Q.setValueAtTime(5, tiempo);
+
+  gain.gain.setValueAtTime(0.34, tiempo);
+  gain.gain.exponentialRampToValueAtTime(0.001, tiempo + 0.2);
+
+  osc.connect(filtro);
+  filtro.connect(gain);
+  gain.connect(masterMusicaGain);
+  osc.start(tiempo);
+  osc.stop(tiempo + 0.21);
+}
+
+function dispararSynth(tiempo, frecuencia) {
+  const osc1 = musicaCtx.createOscillator();
+  const osc2 = musicaCtx.createOscillator();
+  const filtro = musicaCtx.createBiquadFilter();
+  const gain = musicaCtx.createGain();
+
+  osc1.type = "sawtooth";
+  osc2.type = "square";
+  osc1.frequency.setValueAtTime(frecuencia, tiempo);
+  osc2.frequency.setValueAtTime(frecuencia * 1.006, tiempo);
+
+  filtro.type = "lowpass";
+  filtro.frequency.setValueAtTime(2800, tiempo);
+  filtro.frequency.exponentialRampToValueAtTime(750, tiempo + 0.16);
+
+  gain.gain.setValueAtTime(0.16, tiempo);
+  gain.gain.exponentialRampToValueAtTime(0.001, tiempo + 0.17);
+
+  osc1.connect(filtro);
+  osc2.connect(filtro);
+  filtro.connect(gain);
+  gain.connect(masterMusicaGain);
+
+  osc1.start(tiempo);
+  osc2.start(tiempo);
+  osc1.stop(tiempo + 0.18);
+  osc2.stop(tiempo + 0.18);
+}
 
 function iniciarSonidoAlarma() {
   detenerSonidoAlarma();
   try {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!sirenaCtx) {
-      sirenaCtx = new AudioContextClass();
+    if (!musicaCtx) {
+      musicaCtx = new AudioContextClass();
+      ruidoBuffer = crearBufferRuido(musicaCtx);
     }
-    if (sirenaCtx.state === "suspended") {
-      sirenaCtx.resume();
+    if (musicaCtx.state === "suspended") {
+      musicaCtx.resume();
     }
 
-    sirenaOsc = sirenaCtx.createOscillator();
-    const filtro = sirenaCtx.createBiquadFilter();
-    sirenaGain = sirenaCtx.createGain();
+    masterMusicaGain = musicaCtx.createGain();
+    masterMusicaGain.gain.setValueAtTime(0.45, musicaCtx.currentTime);
+    masterMusicaGain.connect(musicaCtx.destination);
 
-    sirenaOsc.type = "sawtooth";
-    sirenaOsc.frequency.setValueAtTime(680, sirenaCtx.currentTime);
+    const notasBajo = [
+      55.0, 55.0, 110.0, 55.0,
+      55.0, 55.0, 110.0, 65.41,
+      43.65, 43.65, 87.31, 43.65,
+      49.0, 49.0, 98.0, 65.41
+    ];
 
-    filtro.type = "lowpass";
-    filtro.frequency.setValueAtTime(2200, sirenaCtx.currentTime);
+    const notasLead = [
+      440.0, 523.25, 659.25, 523.25,
+      880.0, 659.25, 523.25, 659.25,
+      349.23, 440.0, 523.25, 659.25,
+      392.0, 493.88, 587.33, 659.25
+    ];
 
-    sirenaGain.gain.setValueAtTime(0.001, sirenaCtx.currentTime);
-    sirenaGain.gain.exponentialRampToValueAtTime(0.18, sirenaCtx.currentTime + 0.08);
+    pasoActual = 0;
 
-    sirenaOsc.connect(filtro);
-    filtro.connect(sirenaGain);
-    sirenaGain.connect(sirenaCtx.destination);
+    const tocarPaso = () => {
+      if (!musicaCtx || !masterMusicaGain) return;
+      const t = musicaCtx.currentTime + 0.01;
+      const s = pasoActual % 16;
 
-    sirenaOsc.start();
-
-    let subiendo = true;
-    const modularSirena = () => {
-      if (!sirenaCtx || !sirenaOsc) return;
-      const ahora = sirenaCtx.currentTime;
-      sirenaOsc.frequency.cancelScheduledValues(ahora);
-      sirenaOsc.frequency.setValueAtTime(sirenaOsc.frequency.value, ahora);
-      if (subiendo) {
-        sirenaOsc.frequency.exponentialRampToValueAtTime(1380, ahora + 0.42);
-      } else {
-        sirenaOsc.frequency.exponentialRampToValueAtTime(660, ahora + 0.42);
+      if (s % 4 === 0) {
+        dispararKick(t);
       }
-      subiendo = !subiendo;
+      if (s === 4 || s === 12) {
+        dispararClap(t);
+      }
+      if (s % 4 === 2) {
+        dispararHiHat(t, true);
+      } else {
+        dispararHiHat(t, false);
+      }
+      if (s % 2 === 1 || s % 4 === 0) {
+        dispararBajo(t, notasBajo[s]);
+      }
+      dispararSynth(t, notasLead[s]);
+
+      pasoActual++;
     };
 
-    modularSirena();
-    sirenaIntervalo = setInterval(modularSirena, 430);
+    tocarPaso();
+    musicaIntervalo = setInterval(tocarPaso, 117);
   } catch (err) {
     console.error(err);
   }
 }
 
 function detenerSonidoAlarma() {
-  if (sirenaIntervalo) {
-    clearInterval(sirenaIntervalo);
-    sirenaIntervalo = null;
+  if (musicaIntervalo) {
+    clearInterval(musicaIntervalo);
+    musicaIntervalo = null;
   }
-  if (sirenaOsc) {
+  if (masterMusicaGain) {
     try {
-      sirenaOsc.stop();
-      sirenaOsc.disconnect();
+      masterMusicaGain.gain.setValueAtTime(0, musicaCtx.currentTime);
+      masterMusicaGain.disconnect();
     } catch (e) {}
-    sirenaOsc = null;
-  }
-  if (sirenaGain) {
-    try {
-      sirenaGain.disconnect();
-    } catch (e) {}
-    sirenaGain = null;
+    masterMusicaGain = null;
   }
 }
 
@@ -444,8 +569,8 @@ document.addEventListener("pointerdown", () => {
   if (audioCtx && audioCtx.state === "suspended") {
     audioCtx.resume();
   }
-  if (sirenaCtx && sirenaCtx.state === "suspended") {
-    sirenaCtx.resume();
+  if (musicaCtx && musicaCtx.state === "suspended") {
+    musicaCtx.resume();
   }
 }, { once: true });
 
