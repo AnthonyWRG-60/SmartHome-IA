@@ -19,6 +19,7 @@
     <script defer src="../js/cocina/cocina.js"></script>
     <script defer src="../js/cocina/cocina-gestos.js"></script>
     <script defer src="../js/cocina/cocina-audio.js"></script>
+    <link rel="stylesheet" href="../css/comun.css">
 </head>
 
 <body>
@@ -26,7 +27,7 @@
 <div class="app-container">
 
     <!-- ENCABEZADO -->
-    <header class="topbar">
+    <header class="topbar smarthome-header">
 
         <a href="../index.html" class="brand">
             <div class="brand-logo">⌂</div>
@@ -37,11 +38,11 @@
             </div>
         </a>
 
-        <nav class="navigation">
-            <a href="../index.html">⌂ Inicio</a>
-            <span>▣ Sala</span>
-            <a href="cocina.html" class="active">♧ Cocina</a>
-            <span>▣ Dormitorio</span>
+        <nav class="smarthome-nav" aria-label="Ambientes">
+            <a href="../index.html" class="nav-item">Inicio</a>
+            <a href="dormitorio.html" class="nav-item">Dormitorio</a>
+            <a href="garaje.html" class="nav-item">Garaje</a>
+            <a href="cocina.html" class="nav-item active seleccionado" aria-current="page">Cocina</a>
         </nav>
 
         <div class="online">

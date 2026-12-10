@@ -13,10 +13,11 @@
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+    <link rel="stylesheet" href="../css/comun.css">
 </head>
 <body>
 
-    <header class="encabezado">
+    <header class="encabezado smarthome-header">
         <div class="identidad">
             <i data-lucide="house"></i>
             <div>
@@ -25,19 +26,11 @@
             </div>
         </div>
 
-        <nav class="navegacion">
-            <a href="../index.html">
-                <i data-lucide="house"></i> Inicio
-            </a>
-            <a href="dormitorio.html" class="seleccionado">
-                <i data-lucide="bed-double"></i> Dormitorio
-            </a>
-            <a href="garaje.html">
-                <i data-lucide="car"></i> Garaje
-            </a>
-            <a href="cocina.html">
-                <i data-lucide="cooking-pot"></i> Cocina
-            </a>
+        <nav class="smarthome-nav" aria-label="Ambientes">
+            <a href="../index.html" class="nav-item">Inicio</a>
+            <a href="dormitorio.html" class="nav-item active seleccionado" aria-current="page">Dormitorio</a>
+            <a href="garaje.html" class="nav-item">Garaje</a>
+            <a href="cocina.html" class="nav-item">Cocina</a>
         </nav>
     </header>
 

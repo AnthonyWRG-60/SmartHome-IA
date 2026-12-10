@@ -9,9 +9,10 @@
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+    <link rel="stylesheet" href="../css/comun.css">
 </head>
 <body>
-  <header class="topbar">
+  <header class="topbar smarthome-header">
     <div class="brand">
       <div class="brand-logo">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -24,13 +25,12 @@
       </div>
     </div>
 
-    <nav class="nav-rooms">
-      <span class="nav-item">🏠 Inicio</span>
-      <span class="nav-item">🛋️ Sala</span>
-      <span class="nav-item">🍳 Cocina</span>
-      <span class="nav-item">🛏️ Dormitorio</span>
-      <span class="nav-item active">🚗 Garaje</span>
-    </nav>
+    <nav class="smarthome-nav" aria-label="Ambientes">
+            <a href="../index.html" class="nav-item">Inicio</a>
+            <a href="dormitorio.html" class="nav-item">Dormitorio</a>
+            <a href="garaje.html" class="nav-item active seleccionado" aria-current="page">Garaje</a>
+            <a href="cocina.html" class="nav-item">Cocina</a>
+        </nav>
 
     <div class="sensor-status-group">
       <span id="pillCamara" class="sensor-pill">● Cámara</span>

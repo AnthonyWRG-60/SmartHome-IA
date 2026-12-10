@@ -1,0 +1,50 @@
+/* Identidad visual compartida por los cuatro ambientes. */
+body {
+    background: radial-gradient(ellipse at top, #102a43, #04101e 65%);
+    color: #eff7ff;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+.smarthome-header {
+    width: 100%; min-height: 82px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px; padding: 16px clamp(16px, 3vw, 48px);
+    background: #051322; border-bottom: 1px solid #1686c7;
+    box-shadow: 0 3px 20px #00b7ff22;
+}
+.smarthome-header :is(.identidad, .brand) {display:flex; align-items:center; gap:14px; min-width:0; color:inherit; text-decoration:none;}
+.smarthome-header :is(h1,h2) {font-size:26px; line-height:1.2; margin:0; color:#eff7ff;}
+.smarthome-header :is(h1,h2) span {color:#209dff;}
+.smarthome-header p {font-size:13px; color:#a7bbd0; margin:3px 0 0;}
+.smarthome-header .brand-logo {width:48px; height:48px; flex-shrink:0; color:#00b7ff; display:grid; place-items:center; font-size:42px; background:none; border:0; box-shadow:none; filter:drop-shadow(0 0 8px #009dff);}
+.smarthome-header .brand-logo svg {width:42px; height:42px;}
+.smarthome-nav {display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px; min-width:0;}
+.smarthome-nav a {display:flex; align-items:center; justify-content:center; padding:11px 20px; border:1px solid #294965; border-radius:25px; background:#08192a; color:#eff7ff; text-decoration:none; font-size:14px; font-weight:600; cursor:pointer; transition:background .2s, box-shadow .2s;}
+.smarthome-nav a:hover, .smarthome-nav a[aria-current="page"] {background:linear-gradient(135deg,#0079ef,#00baff); border-color:#00b7ff; color:#fff; box-shadow:0 0 18px #00aaff55;}
+.smarthome-nav a:focus-visible {outline:2px solid #fff; outline-offset:3px;}
+.app-container {max-width:none; padding:0; display:flex; flex-direction:column; min-height:100vh;}
+.dashboard {width:100%; max-width:1800px; margin:0 auto; padding:20px 2%; gap:18px; align-items:start; grid-template-columns:minmax(0,2fr) minmax(0,1fr);}
+.dashboard > * {min-width:0;}
+.panel, .control-card, .devices-section, .kitchen-heading {border-color:#235c89; border-radius:16px; background:linear-gradient(135deg,#10253b,#071827); box-shadow:inset 0 0 18px #008cff12,0 0 16px #009dff15;}
+.device-card, .dispositivo {border-radius:14px; background:linear-gradient(135deg,#1b3049,#0a1b31); min-width:0;}
+.device-card:not(.is-active) {border-color:#2c537a;}
+.devices-grid {grid-template-columns:repeat(3,minmax(0,1fr));}
+.device-info,.device-information {min-width:0; overflow-wrap:anywhere;}
+footer, .footer, .bottom-bar {margin-top:auto; padding:18px 3%; background:#051323; border-top:1px solid #225b84; color:#a7bbd0; font-size:13px;}
+@media(max-width:1250px) {
+    .devices-grid .device-card {flex-direction:column; align-items:center; text-align:center;}
+    .devices-grid .device-card > :is(.device-info,.device-information) {width:100%;}
+}
+@media(max-width:1100px) {
+    .smarthome-header {justify-content:center;}
+    .dashboard {grid-template-columns:1fr;}
+}
+@media(max-width:650px) {
+    .smarthome-header {padding:12px; gap:12px;}
+    .smarthome-header :is(h1,h2) {font-size:22px;}
+    .smarthome-nav {gap:6px; width:100%;}
+    .smarthome-nav a {font-size:12px; padding:8px 12px;}
+    .dashboard {padding:12px; gap:12px;}
+    .devices-grid {grid-template-columns:1fr;}
+    .devices-grid .device-card {flex-direction:row; text-align:left;}
+    footer, .footer, .bottom-bar {flex-wrap:wrap; justify-content:center; text-align:center;}
+}
