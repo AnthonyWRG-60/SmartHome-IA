@@ -9,10 +9,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
-    <link rel="stylesheet" href="../css/comun.css">
 </head>
 <body>
-  <header class="topbar smarthome-header">
+  <header class="topbar">
     <div class="brand">
       <div class="brand-logo">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -25,12 +24,12 @@
       </div>
     </div>
 
-    <nav class="smarthome-nav" aria-label="Ambientes">
-            <a href="../index.html" class="nav-item">Inicio</a>
-            <a href="dormitorio.html" class="nav-item">Dormitorio</a>
-            <a href="garaje.html" class="nav-item active seleccionado" aria-current="page">Garaje</a>
-            <a href="cocina.html" class="nav-item">Cocina</a>
-        </nav>
+    <nav class="nav-rooms">
+      <a href="../index.html" class="nav-item">🏠 Inicio</a>
+      <a href="cocina.html" class="nav-item">🍳 Cocina</a>
+      <a href="dormitorio.html" class="nav-item">🛏️ Dormitorio</a>
+      <a href="garaje.html" class="nav-item active">🚗 Garaje</a>
+    </nav>
 
     <div class="sensor-status-group">
       <span id="pillCamara" class="sensor-pill">● Cámara</span>
@@ -51,7 +50,7 @@
           </div>
           <div>
             <h2>Garaje Inteligente</h2>
-            <p class="panel-subtitle">Vista desde el interior del vehículo • Control por gestos y aplausos</p>
+            <p class="panel-subtitle">Vista desde el puesto del conductor • Control por gestos y aplausos</p>
           </div>
         </div>
         <div class="header-badges">
@@ -68,11 +67,24 @@
           </div>
           <div class="ceiling-led-strip right"></div>
           <div id="alarmaVisual" class="alarm-siren">
-            <div class="siren-dome"></div>
+            <div class="siren-halo"></div>
+            <div class="siren-flare"></div>
+            <div class="siren-dome">
+              <div class="siren-core"></div>
+            </div>
+            <div class="siren-base"></div>
           </div>
         </div>
 
         <div id="hazLuz" class="light-beam"></div>
+
+        <div class="siren-rotor">
+          <div class="beacon-cone cone-1"></div>
+          <div class="beacon-cone cone-2"></div>
+          <div class="beacon-cone cone-3"></div>
+        </div>
+        <div class="siren-floor-sweep"></div>
+        <div class="siren-ambient-wash"></div>
 
         <div class="garage-architecture">
           <div class="side-wall left-wall">
@@ -165,42 +177,195 @@
         </div>
 
         <div class="car-cockpit">
-          <div class="windshield-glare"></div>
-          <div class="pillar-left"></div>
-          <div class="pillar-right"></div>
+          <svg class="cockpit-svg" viewBox="0 0 1200 600" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="glassTint" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.06"/>
+                <stop offset="30%" stop-color="#ffffff" stop-opacity="0.02"/>
+                <stop offset="70%" stop-color="#000000" stop-opacity="0"/>
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.05"/>
+              </linearGradient>
 
-          <div class="rearview-mirror-mount"></div>
-          <div class="rearview-mirror">
-            <div class="mirror-glass"></div>
-          </div>
+              <linearGradient id="headlinerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#050811"/>
+                <stop offset="100%" stop-color="#131c2e"/>
+              </linearGradient>
 
-          <div class="car-hood">
-            <div class="hood-crease left"></div>
-            <div class="hood-crease right"></div>
-          </div>
+              <linearGradient id="pillarLeftGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#04070e"/>
+                <stop offset="72%" stop-color="#121a2b"/>
+                <stop offset="92%" stop-color="#22314d"/>
+                <stop offset="100%" stop-color="#090d16"/>
+              </linearGradient>
 
-          <div class="car-dashboard">
-            <div class="dash-ambient-line"></div>
-            <div class="dash-vent left"></div>
-            <div class="dash-cluster">
-              <span class="dash-speed">00 <small>km/h</small></span>
-              <span class="dash-gear">P</span>
-            </div>
-            <div class="dash-infotainment">
-              <span class="info-dot"></span>
-              <span>SMARTHOME IA</span>
-            </div>
-            <div class="dash-vent right"></div>
-          </div>
+              <linearGradient id="pillarRightGrad" x1="100%" y1="0%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="#04070e"/>
+                <stop offset="72%" stop-color="#121a2b"/>
+                <stop offset="92%" stop-color="#22314d"/>
+                <stop offset="100%" stop-color="#090d16"/>
+              </linearGradient>
 
-          <div class="steering-wheel">
-            <div class="wheel-spoke-left"></div>
-            <div class="wheel-spoke-right"></div>
-            <div class="wheel-spoke-bottom"></div>
-            <div class="wheel-center">
-              <div class="wheel-emblem"></div>
-            </div>
-          </div>
+              <linearGradient id="hoodMetal" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#283854"/>
+                <stop offset="35%" stop-color="#131d30"/>
+                <stop offset="100%" stop-color="#070b14"/>
+              </linearGradient>
+
+              <linearGradient id="hoodLit" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#786b42"/>
+                <stop offset="40%" stop-color="#2c2d34"/>
+                <stop offset="100%" stop-color="#0b101b"/>
+              </linearGradient>
+
+              <linearGradient id="hoodAlarm" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#dc2626"/>
+                <stop offset="45%" stop-color="#45121d"/>
+                <stop offset="100%" stop-color="#0b0812"/>
+              </linearGradient>
+
+              <linearGradient id="dashLeather" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#1d273b"/>
+                <stop offset="28%" stop-color="#101726"/>
+                <stop offset="100%" stop-color="#05080f"/>
+              </linearGradient>
+
+              <linearGradient id="dashLower" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#0b111e"/>
+                <stop offset="100%" stop-color="#03060c"/>
+              </linearGradient>
+
+              <linearGradient id="chromeTrim" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#334155"/>
+                <stop offset="50%" stop-color="#94a3b8"/>
+                <stop offset="100%" stop-color="#334155"/>
+              </linearGradient>
+
+              <linearGradient id="wheelLeather" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#243047"/>
+                <stop offset="45%" stop-color="#0f1522"/>
+                <stop offset="100%" stop-color="#060911"/>
+              </linearGradient>
+
+              <radialGradient id="airbagGrad" cx="50%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#25334d"/>
+                <stop offset="70%" stop-color="#101724"/>
+                <stop offset="100%" stop-color="#070b12"/>
+              </radialGradient>
+
+              <linearGradient id="mirrorGlassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#1e3354"/>
+                <stop offset="50%" stop-color="#09111f"/>
+                <stop offset="100%" stop-color="#162640"/>
+              </linearGradient>
+            </defs>
+
+            <path d="M 0 0 L 1200 0 L 1200 500 L 0 500 Z" fill="url(#glassTint)"/>
+
+            <path d="M 18 475 C 12 462, 22 448, 48 446 C 72 444, 88 452, 88 466 C 88 478, 72 486, 48 486 L 26 486 Z" fill="#0d1320" stroke="#2e3f5c" stroke-width="2"/>
+            <path d="M 26 472 C 22 463, 30 453, 50 451 C 68 450, 81 456, 81 466 C 81 475, 68 481, 48 481 Z" fill="url(#mirrorGlassGrad)" stroke="#38bdf8" stroke-opacity="0.3" stroke-width="1"/>
+            <path d="M 84 474 L 106 486 L 102 496 L 76 484 Z" fill="#080c14"/>
+
+            <path d="M 1182 475 C 1188 462, 1178 448, 1152 446 C 1128 444, 1112 452, 1112 466 C 1112 478, 1128 486, 1152 486 L 1174 486 Z" fill="#0d1320" stroke="#2e3f5c" stroke-width="2"/>
+            <path d="M 1174 472 C 1178 463, 1170 453, 1150 451 C 1132 450, 1119 456, 1119 466 C 1119 475, 1132 481, 1152 481 Z" fill="url(#mirrorGlassGrad)" stroke="#38bdf8" stroke-opacity="0.3" stroke-width="1"/>
+            <path d="M 1116 474 L 1094 486 L 1098 496 L 1124 484 Z" fill="#080c14"/>
+
+            <path class="svg-car-hood" d="M 85 504 Q 600 462 1115 504 L 1150 532 L 50 532 Z" fill="url(#hoodMetal)" stroke="#3e5275" stroke-width="2"/>
+            <path d="M 240 502 Q 600 472 960 502" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="1.5"/>
+            <path d="M 190 518 Q 270 494 340 486" fill="none" stroke="rgba(148,163,184,0.32)" stroke-width="2"/>
+            <path d="M 1010 518 Q 930 494 860 486" fill="none" stroke="rgba(148,163,184,0.32)" stroke-width="2"/>
+
+            <path d="M 220 512 Q 390 496 555 508" fill="none" stroke="#080c14" stroke-width="6" stroke-linecap="round"/>
+            <path d="M 224 510 Q 390 494 550 506" fill="none" stroke="#28354d" stroke-width="2" stroke-linecap="round"/>
+            <path d="M 615 510 Q 795 494 965 508" fill="none" stroke="#080c14" stroke-width="6" stroke-linecap="round"/>
+            <path d="M 620 508 Q 795 492 960 506" fill="none" stroke="#28354d" stroke-width="2" stroke-linecap="round"/>
+
+            <path d="M 0 0 L 142 0 C 110 150, 74 335, 58 512 L 0 522 Z" fill="url(#pillarLeftGrad)"/>
+            <path d="M 142 0 C 110 150, 74 335, 58 512" fill="none" stroke="#05080f" stroke-width="4"/>
+            <path d="M 135 0 C 103 150, 67 335, 51 512" fill="none" stroke="rgba(56,189,248,0.22)" stroke-width="1.5"/>
+
+            <path d="M 1200 0 L 1058 0 C 1090 150, 1126 335, 1142 512 L 1200 522 Z" fill="url(#pillarRightGrad)"/>
+            <path d="M 1058 0 C 1090 150, 1126 335, 1142 512" fill="none" stroke="#05080f" stroke-width="4"/>
+            <path d="M 1065 0 C 1097 150, 1133 335, 1149 512" fill="none" stroke="rgba(56,189,248,0.22)" stroke-width="1.5"/>
+
+            <path d="M 0 0 L 1200 0 L 1200 18 Q 600 4 0 18 Z" fill="url(#headlinerGrad)"/>
+            <path d="M 165 4 Q 320 2 455 10 Q 320 18 165 14 Z" fill="#0d1422" stroke="#1e293b" stroke-width="1"/>
+            <path d="M 1035 4 Q 880 2 745 10 Q 880 18 1035 14 Z" fill="#0d1422" stroke="#1e293b" stroke-width="1"/>
+
+            <path d="M 572 6 L 628 6 L 622 24 Q 600 28 578 24 Z" fill="#060a12" stroke="#1e293b" stroke-width="1.2"/>
+            <circle cx="600" cy="15" r="3.5" fill="#38bdf8" opacity="0.8"/>
+            <path d="M 594 24 L 606 24 L 604 35 L 596 35 Z" fill="#0b111d"/>
+            <rect x="514" y="30" width="172" height="36" rx="14" fill="#0b1220" stroke="#334463" stroke-width="2.2"/>
+            <rect x="520" y="34" width="160" height="28" rx="10" fill="url(#mirrorGlassGrad)" stroke="rgba(56,189,248,0.25)" stroke-width="1"/>
+            <path d="M 542 35 L 564 35 L 550 61 L 528 61 Z" fill="rgba(255,255,255,0.06)"/>
+
+            <path d="M 0 518 Q 130 500 220 486 Q 315 462 415 492 Q 520 504 640 498 Q 920 488 1200 515 L 1200 600 L 0 600 Z" fill="url(#dashLeather)" stroke="#334666" stroke-width="2"/>
+
+            <path d="M 12 524 Q 130 507 222 493 Q 315 470 412 498 Q 520 510 640 504 Q 920 495 1188 521" fill="none" stroke="rgba(148,163,184,0.35)" stroke-width="1.2" stroke-dasharray="4 4"/>
+
+            <path d="M 45 544 Q 210 524 445 536 Q 760 546 1155 538" fill="none" stroke="#38bdf8" stroke-width="2.2" opacity="0.75"/>
+
+            <path d="M 0 562 Q 340 538 690 554 Q 960 550 1200 564 L 1200 600 L 0 600 Z" fill="url(#dashLower)" stroke="#1e293b" stroke-width="1.5"/>
+
+            <path d="M 38 526 L 96 520 L 90 544 L 32 548 Z" fill="#05080f" stroke="#2c3d59" stroke-width="1.5"/>
+            <line x1="40" y1="532" x2="92" y2="527" stroke="#25354f" stroke-width="2"/>
+            <line x1="38" y1="539" x2="90" y2="534" stroke="#25354f" stroke-width="2"/>
+
+            <path d="M 1162 526 L 1104 520 L 1110 544 L 1168 548 Z" fill="#05080f" stroke="#2c3d59" stroke-width="1.5"/>
+            <line x1="1160" y1="532" x2="1108" y2="527" stroke="#25354f" stroke-width="2"/>
+            <line x1="1162" y1="539" x2="1110" y2="534" stroke="#25354f" stroke-width="2"/>
+
+            <path d="M 218 524 Q 315 478 412 524 L 402 546 L 228 546 Z" fill="#04070e" stroke="#2c3e5c" stroke-width="2"/>
+            <circle cx="264" cy="522" r="15" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="68 30"/>
+            <text x="264" y="525" text-anchor="middle" fill="#e2e8f0" font-size="9" font-weight="800">0</text>
+            <text x="315" y="523" text-anchor="middle" fill="#38bdf8" font-size="15" font-weight="800">00</text>
+            <text x="315" y="534" text-anchor="middle" fill="#94a3b8" font-size="7" font-weight="700">KM/H • P</text>
+            <circle cx="366" cy="522" r="15" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="74 24"/>
+            <text x="366" y="525" text-anchor="middle" fill="#4ade80" font-size="8" font-weight="800">IA</text>
+
+            <g transform="translate(555, 480) skewY(-1.5)">
+              <rect x="0" y="0" width="215" height="62" rx="10" fill="#050a14" stroke="#38bdf8" stroke-width="1.8"/>
+              <rect x="5" y="5" width="205" height="52" rx="7" fill="#091529"/>
+              <circle cx="18" cy="16" r="3.5" fill="#22c55e"/>
+              <text x="28" y="19" fill="#38bdf8" font-size="9" font-weight="800" letter-spacing="1">SMARTHOME AUTO</text>
+              <text x="196" y="19" text-anchor="end" fill="#94a3b8" font-size="8" font-weight="700">GPS</text>
+              <line x1="12" y1="26" x2="203" y2="26" stroke="rgba(56,189,248,0.22)" stroke-width="1"/>
+              <rect x="14" y="33" width="84" height="16" rx="4" fill="rgba(14,165,233,0.16)" stroke="rgba(56,189,248,0.4)" stroke-width="1"/>
+              <text x="56" y="44" text-anchor="middle" fill="#e0f2fe" font-size="8" font-weight="700">GARAJE IA</text>
+              <rect x="106" y="33" width="95" height="16" rx="4" fill="rgba(34,197,94,0.14)" stroke="rgba(34,197,94,0.4)" stroke-width="1"/>
+              <text x="153" y="44" text-anchor="middle" fill="#6ee7b7" font-size="8" font-weight="700">CONECTADO</text>
+            </g>
+
+            <path d="M 596 550 L 652 548 L 650 564 L 598 566 Z" fill="#05080f" stroke="#2c3d59" stroke-width="1.2"/>
+            <path d="M 664 548 L 720 546 L 718 562 L 666 564 Z" fill="#05080f" stroke="#2c3d59" stroke-width="1.2"/>
+
+            <g transform="translate(315, 578)">
+              <circle cx="0" cy="0" r="102" fill="none" stroke="#04070d" stroke-width="24"/>
+              <circle cx="0" cy="0" r="102" fill="none" stroke="url(#wheelLeather)" stroke-width="20"/>
+              <circle cx="0" cy="0" r="92" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="1.2"/>
+              <rect x="-4" y="-112" width="8" height="20" rx="2" fill="#38bdf8"/>
+
+              <path d="M -98 -18 C -106 -6, -106 8, -96 20 L -86 14 C -92 5, -92 -5, -86 -14 Z" fill="#1e293b"/>
+              <path d="M 98 -18 C 106 -6, 106 8, 96 20 L 86 14 C 92 5, 92 -5, 86 -14 Z" fill="#1e293b"/>
+
+              <path d="M -94 -6 L -34 -2 L -32 16 L -90 14 Z" fill="url(#chromeTrim)" stroke="#1e293b" stroke-width="1.5"/>
+              <rect x="-78" y="-1" width="28" height="10" rx="3" fill="#0b111e"/>
+              <circle cx="-70" cy="4" r="2" fill="#38bdf8"/>
+              <circle cx="-62" cy="4" r="2" fill="#38bdf8"/>
+              <circle cx="-54" cy="4" r="2" fill="#38bdf8"/>
+
+              <path d="M 94 -6 L 34 -2 L 32 16 L 90 14 Z" fill="url(#chromeTrim)" stroke="#1e293b" stroke-width="1.5"/>
+              <rect x="50" y="-1" width="28" height="10" rx="3" fill="#0b111e"/>
+              <circle cx="58" cy="4" r="2" fill="#38bdf8"/>
+              <circle cx="66" cy="4" r="2" fill="#38bdf8"/>
+              <circle cx="74" cy="4" r="2" fill="#38bdf8"/>
+
+              <path d="M -14 26 L 14 26 L 18 92 L -18 92 Z" fill="url(#chromeTrim)" stroke="#1e293b" stroke-width="1.5"/>
+
+              <path d="M -36 -16 Q 0 -28 36 -16 L 42 18 Q 0 34 -42 18 Z" fill="url(#airbagGrad)" stroke="#475569" stroke-width="2"/>
+              <ellipse cx="0" cy="2" rx="14" ry="8" fill="none" stroke="#94a3b8" stroke-width="2"/>
+              <line x1="-10" y1="2" x2="10" y2="2" stroke="#38bdf8" stroke-width="1.5"/>
+            </g>
+          </svg>
         </div>
       </div>
 
