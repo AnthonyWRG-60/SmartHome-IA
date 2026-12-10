@@ -1,0 +1,731 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --fondo: #0f172a;
+    --panel: #1e293b;
+    --borde: #334155;
+    --texto: #f1f5f9;
+    --secundario: #94a3b8;
+    --principal: #6366f1;
+    --activo: #22c55e;
+}
+
+body {
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: "Segoe UI", Arial, sans-serif;
+    min-height: 100vh;
+}
+
+/* Encabezado */
+
+.encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 28px 5%;
+    background: #131e32;
+    border-bottom: 1px solid var(--borde);
+}
+
+.marca {
+    color: #a5b4fc;
+    font-size: 12px;
+    letter-spacing: 3px;
+    font-weight: 700;
+}
+
+h1 {
+    font-size: 28px;
+    margin: 8px 0;
+}
+
+h2 {
+    font-size: 17px;
+    margin-bottom: 15px;
+}
+
+h3 {
+    font-size: 15px;
+}
+
+p {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.encabezado p {
+    color: var(--secundario);
+}
+
+.volver {
+    color: white;
+    text-decoration: none;
+    padding: 12px 20px;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+}
+
+/* Paneles */
+
+.dashboard {
+    max-width: 1500px;
+    margin: auto;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    padding: 20px;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.panel-header h2 {
+    margin: 0;
+}
+
+.panel-lateral {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.indicador {
+    color: #86efac;
+    background: #14532d55;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+/* Habitación */
+
+.habitacion {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background: #d9d1c5;
+    border-radius: 12px;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.pared {
+    position: absolute;
+    inset: 0 0 24%;
+    background: linear-gradient(120deg, #e8dfd1, #c5b8a6);
+}
+
+.suelo {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 24%;
+    background: repeating-linear-gradient(
+        0deg,
+        #a78364 0px,
+        #a78364 24px,
+        #8d6b50 25px,
+        #a78364 27px
+    );
+}
+
+/* Ventana y cortinas */
+
+.ventana {
+    position: absolute;
+    top: 13%;
+    right: 7%;
+    width: 31%;
+    height: 43%;
+    border: 7px solid #f7f3ec;
+    overflow: hidden;
+    background: #8cbbe1;
+    box-shadow: 0 5px 15px #0003;
+}
+
+.paisaje {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        #78b4e0 0%,
+        #cce7f6 68%,
+        #86a777 69%
+    );
+}
+
+.sol {
+    width: 18%;
+    aspect-ratio: 1;
+    background: #fff2ad;
+    border-radius: 50%;
+    position: absolute;
+    top: 14%;
+    right: 15%;
+}
+
+.marco-vertical {
+    position: absolute;
+    left: 48%;
+    width: 4%;
+    height: 100%;
+    background: #f7f3ec;
+}
+
+.marco-horizontal {
+    position: absolute;
+    top: 48%;
+    width: 100%;
+    height: 4%;
+    background: #f7f3ec;
+}
+
+.barra-cortina {
+    position: absolute;
+    top: 10%;
+    right: 4%;
+    width: 37%;
+    height: 1.8%;
+    border-radius: 10px;
+    background: #594e49;
+}
+
+.cortina {
+    position: absolute;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    transition: width 1s ease;
+    background: repeating-linear-gradient(
+        90deg,
+        #66618b 0%,
+        #817ba8 15%,
+        #4c486e 30%
+    );
+}
+
+.cortina.izquierda {
+    left: 0;
+}
+
+.cortina.derecha {
+    right: 0;
+}
+
+.cortinas-abiertas .cortina {
+    width: 13%;
+}
+
+/* Lámpara */
+
+.lampara {
+    position: absolute;
+    top: 0;
+    left: 42%;
+    width: 16%;
+    height: 24%;
+    z-index: 4;
+}
+
+.cable {
+    width: 3%;
+    height: 55%;
+    margin: auto;
+    background: #454545;
+}
+
+.pantalla-lampara {
+    height: 30%;
+    background: #70675f;
+    clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%);
+    transition: background 0.4s;
+}
+
+.bombilla {
+    width: 72%;
+    height: 7%;
+    margin: auto;
+    background: #aaa;
+    border-radius: 50%;
+}
+
+.luz-encendida .pantalla-lampara {
+    background: #e8c27b;
+}
+
+.luz-encendida .bombilla {
+    background: #fff6c4;
+    box-shadow: 0 0 30px 12px #ffe49c99;
+}
+
+.resplandor {
+    position: absolute;
+    top: 20%;
+    left: 16%;
+    width: 68%;
+    height: 66%;
+    background: linear-gradient(#ffe7a96b, transparent);
+    clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+    opacity: 0;
+    transition: opacity 0.5s;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.luz-encendida .resplandor {
+    opacity: 1;
+}
+
+/* Cuadro */
+
+.cuadro {
+    position: absolute;
+    top: 15%;
+    left: 14%;
+    width: 23%;
+    height: 22%;
+    border: 6px solid #765c48;
+    background: #c1d9d7;
+    overflow: hidden;
+}
+
+.montana {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 80%;
+    background: #738b7c;
+    clip-path: polygon(0 100%, 35% 15%, 55% 65%,
+                       75% 5%, 100% 100%);
+}
+
+/* Cama */
+
+.cama {
+    position: absolute;
+    left: 9%;
+    bottom: 8%;
+    width: 55%;
+    height: 49%;
+}
+
+.cabecera {
+    position: absolute;
+    top: 0;
+    left: 7%;
+    width: 86%;
+    height: 53%;
+    border-radius: 12px 12px 0 0;
+    background: #876e5c;
+    border: 5px solid #735b4b;
+}
+
+.colchon {
+    position: absolute;
+    bottom: 15%;
+    width: 100%;
+    height: 55%;
+    background: #faf4e8;
+    clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%);
+}
+
+.almohada {
+    position: absolute;
+    top: 32%;
+    width: 34%;
+    height: 17%;
+    background: #fff9ef;
+    border-radius: 8px;
+    box-shadow: 0 3px 4px #0002;
+}
+
+.almohada-1 {
+    left: 14%;
+    transform: skewX(-8deg);
+}
+
+.almohada-2 {
+    right: 14%;
+    transform: skewX(8deg);
+}
+
+.manta {
+    position: absolute;
+    bottom: 12%;
+    width: 100%;
+    height: 36%;
+    background: linear-gradient(#648da1, #456c83);
+    clip-path: polygon(7% 0, 93% 0, 100% 75%, 100% 100%,
+                       0 100%, 0 75%);
+    border-radius: 0 0 7px 7px;
+}
+
+.base-cama {
+    position: absolute;
+    bottom: 6%;
+    width: 100%;
+    height: 7%;
+    background: #604839;
+    border-radius: 4px;
+}
+
+/* Mesa */
+
+.mesa {
+    position: absolute;
+    bottom: 23%;
+    left: 2%;
+    width: 13%;
+    height: 19%;
+    background: #896c50;
+    border-radius: 4px;
+    padding: 5px;
+}
+
+.cajon {
+    height: 44%;
+    margin-bottom: 4px;
+    background: #a88969;
+    border-bottom: 2px solid #654c39;
+    position: relative;
+}
+
+.cajon::after {
+    content: "";
+    position: absolute;
+    top: 40%;
+    left: 35%;
+    width: 30%;
+    height: 10%;
+    background: #493b30;
+    border-radius: 5px;
+}
+
+/* Ventilador */
+
+.ventilador {
+    position: absolute;
+    right: 8%;
+    bottom: 6%;
+    width: 19%;
+    height: 39%;
+}
+
+.rejilla {
+    position: absolute;
+    top: 0;
+    width: 100%;
+    aspect-ratio: 1;
+    border: 4px solid #697780;
+    border-radius: 50%;
+    background: #d2dce0;
+    overflow: hidden;
+    box-shadow: 0 3px 8px #0003;
+    z-index: 2;
+}
+
+.rejilla::after {
+    content: "";
+    position: absolute;
+    inset: 5%;
+    border-radius: 50%;
+    background: repeating-radial-gradient(
+        circle,
+        transparent 0px,
+        transparent 8px,
+        #65768155 9px,
+        transparent 10px
+    );
+    pointer-events: none;
+}
+
+.aspas {
+    position: absolute;
+    inset: 4%;
+    border-radius: 50%;
+}
+
+.aspa {
+    position: absolute;
+    left: 39%;
+    top: 4%;
+    width: 27%;
+    height: 46%;
+    background: #627f91;
+    border-radius: 70% 25% 60% 20%;
+    transform-origin: 41% 100%;
+}
+
+.aspa-1 {
+    transform: rotate(0deg);
+}
+
+.aspa-2 {
+    transform: rotate(120deg);
+}
+
+.aspa-3 {
+    transform: rotate(240deg);
+}
+
+.ventilador-encendido .aspas {
+    animation: girar 0.35s linear infinite;
+}
+
+@keyframes girar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.centro-ventilador {
+    position: absolute;
+    top: 41%;
+    left: 41%;
+    width: 18%;
+    height: 18%;
+    border-radius: 50%;
+    background: #435661;
+    z-index: 3;
+}
+
+.soporte {
+    position: absolute;
+    bottom: 5%;
+    left: 45%;
+    width: 10%;
+    height: 66%;
+    background: #71808c;
+}
+
+.base-ventilador {
+    position: absolute;
+    bottom: 0;
+    width: 77%;
+    height: 7%;
+    left: 11%;
+    border-radius: 50%;
+    background: #566570;
+}
+
+/* Iluminación ambiental */
+
+.oscuridad {
+    position: absolute;
+    inset: 0;
+    background: #081126;
+    opacity: 0.62;
+    transition: opacity 0.6s;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.cortinas-abiertas .oscuridad {
+    opacity: 0.2;
+}
+
+.luz-encendida .oscuridad {
+    opacity: 0;
+}
+
+/* Controles de dispositivos */
+
+.dispositivos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.dispositivo {
+    border: 1px solid var(--borde);
+    background: #162033;
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.estado {
+    font-size: 12px;
+    color: var(--secundario);
+}
+
+.estado.activo {
+    color: #4ade80;
+}
+
+small {
+    color: var(--secundario);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+button {
+    border: 1px solid var(--borde);
+    border-radius: 7px;
+    color: var(--texto);
+    background: #334155;
+    padding: 10px 12px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s;
+}
+
+button:hover {
+    background: #475569;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.boton-principal {
+    width: 100%;
+    background: var(--principal);
+    border: none;
+    margin-top: 12px;
+}
+
+.boton-principal:hover {
+    background: #4f46e5;
+}
+
+/* Cámara */
+
+.contenedor-camara {
+    aspect-ratio: 4 / 3;
+    position: relative;
+    background: #080f1c;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+#video {
+    display: none;
+}
+
+#canvas {
+    width: 100%;
+    height: 100%;
+    transform: scaleX(-1);
+    display: block;
+}
+
+.informacion {
+    font-size: 12px;
+    color: var(--secundario);
+    margin: 10px 0;
+}
+
+.entrenamiento {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Audio */
+
+.medidor {
+    height: 12px;
+    background: #0f172a;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+#nivel-audio {
+    width: 0;
+    height: 100%;
+    background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
+    transition: width 0.08s;
+}
+
+label {
+    font-size: 12px;
+    color: var(--secundario);
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: var(--principal);
+    margin-top: 10px;
+}
+
+/* Historial */
+
+.historial-panel {
+    grid-column: 1 / -1;
+}
+
+.tabla-contenedor {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+th, td {
+    padding: 13px;
+    text-align: left;
+    border-bottom: 1px solid var(--borde);
+}
+
+th {
+    color: var(--secundario);
+}
+
+footer {
+    text-align: center;
+    color: var(--secundario);
+    padding: 24px;
+    font-size: 12px;
+}
+
+/* Diseño adaptable */
+
+@media (max-width: 900px) {
+    .dashboard {
+        grid-template-columns: 1fr;
+        padding: 15px;
+    }
+}
+
+@media (max-width: 500px) {
+    .dispositivos {
+        grid-template-columns: 1fr;
+    }
+
+    .panel {
+        padding: 12px;
+    }
+
+    h1 {
+        font-size: 23px;
+    }
+}
