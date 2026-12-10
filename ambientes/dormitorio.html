@@ -4,10 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dormitorio inteligente | SmartHome IA</title>
+    <title>Dormitorio | SmartHome IA</title>
 
     <link rel="stylesheet" href="../css/dormitorio.css">
 
+    <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
@@ -16,210 +17,254 @@
 <body>
 
     <header class="encabezado">
-        <div>
-            <span class="marca">SMARTHOME IA</span>
-            <h1>Dormitorio inteligente</h1>
-            <p>Control mediante gestos y sonidos</p>
+        <div class="identidad">
+            <i data-lucide="house"></i>
+            <div>
+                <h1>SmartHome <span>IA</span></h1>
+                <p>Automatización inteligente del hogar</p>
+            </div>
         </div>
-        <a href="../index.html" class="volver">Volver a la casa</a>
+
+        <nav class="navegacion">
+            <a href="../index.html">
+                <i data-lucide="house"></i> Inicio
+            </a>
+            <a href="dormitorio.html" class="seleccionado">
+                <i data-lucide="bed-double"></i> Dormitorio
+            </a>
+            <a href="garaje.html">
+                <i data-lucide="car"></i> Garaje
+            </a>
+            <a href="cocina.html">
+                <i data-lucide="cooking-pot"></i> Cocina
+            </a>
+        </nav>
     </header>
 
     <main class="dashboard">
 
-        <section class="panel dormitorio-panel">
-            <div class="panel-header">
-                <h2>Dormitorio virtual</h2>
-                <span class="indicador">SIMULACIÓN</span>
-            </div>
+        <div class="columna-principal">
 
-            <div id="habitacion" class="habitacion">
-
-                <div class="pared"></div>
-                <div class="suelo"></div>
-
-                <div class="ventana">
-                    <div class="paisaje">
-                        <div class="sol"></div>
+            <section class="panel">
+                <div class="titulo">
+                    <i data-lucide="bed-double"></i>
+                    <div>
+                        <h2>Dormitorio inteligente</h2>
+                        <p>Controla tus dispositivos mediante gestos y sonidos.</p>
                     </div>
-                    <div class="marco-vertical"></div>
-                    <div class="marco-horizontal"></div>
-                    <div class="cortina izquierda"></div>
-                    <div class="cortina derecha"></div>
                 </div>
 
-                <div class="barra-cortina"></div>
+                <div class="habitacion" id="habitacion">
 
-                <div class="lampara">
-                    <div class="cable"></div>
-                    <div class="pantalla-lampara"></div>
-                    <div class="bombilla"></div>
-                </div>
+                    <div class="pared"></div>
+                    <div class="suelo"></div>
+                    <div class="alfombra"></div>
 
-                <div class="resplandor"></div>
+                    <div class="ventana">
+                        <div class="paisaje"></div>
+                        <div class="marco-vertical"></div>
+                        <div class="marco-horizontal"></div>
+                        <div class="cortina izquierda"></div>
+                        <div class="cortina derecha"></div>
+                    </div>
 
-                <div class="cuadro">
-                    <div class="montana"></div>
-                </div>
+                    <div class="barra-cortina"></div>
 
-                <div class="cama">
-                    <div class="cabecera"></div>
-                    <div class="colchon"></div>
-                    <div class="almohada almohada-1"></div>
-                    <div class="almohada almohada-2"></div>
-                    <div class="manta"></div>
-                    <div class="base-cama"></div>
-                </div>
+                    <div class="lampara">
+                        <div class="cable"></div>
+                        <div class="pantalla-lampara"></div>
+                        <div class="bombilla"></div>
+                    </div>
 
-                <div class="mesa">
-                    <div class="cajon"></div>
-                    <div class="cajon"></div>
-                </div>
+                    <div class="cama">
+                        <div class="cabecera"></div>
+                        <div class="colchon"></div>
+                        <div class="almohada almohada-1"></div>
+                        <div class="almohada almohada-2"></div>
+                        <div class="manta"></div>
+                        <div class="base-cama"></div>
+                    </div>
 
-                <div class="ventilador">
-                    <div class="rejilla">
-                        <div class="aspas" id="aspas">
-                            <div class="aspa aspa-1"></div>
-                            <div class="aspa aspa-2"></div>
-                            <div class="aspa aspa-3"></div>
+                    <div class="mesa"></div>
+
+                    <div class="ventilador">
+                        <div class="rejilla">
+                            <div class="aspas">
+                                <div class="aspa aspa-1"></div>
+                                <div class="aspa aspa-2"></div>
+                                <div class="aspa aspa-3"></div>
+                            </div>
+                            <div class="centro-ventilador"></div>
                         </div>
-                        <div class="centro-ventilador"></div>
+                        <div class="soporte"></div>
+                        <div class="base-ventilador"></div>
                     </div>
-                    <div class="soporte"></div>
-                    <div class="base-ventilador"></div>
+
+                    <div class="resplandor"></div>
+                    <div class="oscuridad"></div>
+
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="titulo">
+                    <i data-lucide="settings"></i>
+                    <div>
+                        <h2>Dispositivos del dormitorio</h2>
+                        <p>Control y estado de tus artefactos.</p>
+                    </div>
                 </div>
 
-                <div class="oscuridad"></div>
-            </div>
+                <div class="dispositivos">
 
-            <div class="dispositivos">
+                    <article class="dispositivo">
+                        <i data-lucide="lightbulb" class="icono luz"></i>
+                        <div>
+                            <h3>Iluminación</h3>
+                            <span id="estado-luz" class="estado">Apagada</span>
+                            <button data-comando="LUZ_ON">Encender</button>
+                            <button data-comando="LUZ_OFF">Apagar</button>
+                            <small>Uno o dos aplausos</small>
+                        </div>
+                    </article>
 
-                <article class="dispositivo">
-                    <h3>Iluminación</h3>
-                    <span id="estado-luz" class="estado">Apagada</span>
-                    <button data-comando="LUZ_ON">Encender</button>
-                    <button data-comando="LUZ_OFF">Apagar</button>
-                    <small>1 aplauso / 2 aplausos</small>
-                </article>
+                    <article class="dispositivo">
+                        <i data-lucide="blinds" class="icono cortinas"></i>
+                        <div>
+                            <h3>Cortinas</h3>
+                            <span id="estado-cortinas" class="estado">Cerradas</span>
+                            <button data-comando="CORTINAS_ABRIR">Abrir</button>
+                            <button data-comando="CORTINAS_CERRAR">Cerrar</button>
+                            <small>Mano derecha o izquierda</small>
+                        </div>
+                    </article>
 
-                <article class="dispositivo">
-                    <h3>Cortinas</h3>
-                    <span id="estado-cortinas" class="estado">Cerradas</span>
-                    <button data-comando="CORTINAS_ABRIR">Abrir</button>
-                    <button data-comando="CORTINAS_CERRAR">Cerrar</button>
-                    <small>Mano a la derecha / izquierda</small>
-                </article>
+                    <article class="dispositivo">
+                        <i data-lucide="fan" class="icono fan"></i>
+                        <div>
+                            <h3>Ventilador</h3>
+                            <span id="estado-ventilador" class="estado">Apagado</span>
+                            <button data-comando="VENTILADOR_ON">Encender</button>
+                            <button data-comando="VENTILADOR_OFF">Apagar</button>
+                            <small>Pulgar arriba o abajo</small>
+                        </div>
+                    </article>
 
-                <article class="dispositivo">
-                    <h3>Ventilador</h3>
-                    <span id="estado-ventilador" class="estado">Apagado</span>
-                    <button data-comando="VENTILADOR_ON">Encender</button>
-                    <button data-comando="VENTILADOR_OFF">Apagar</button>
-                    <small>Pulgar arriba / abajo</small>
-                </article>
+                </div>
+            </section>
 
-            </div>
-        </section>
+        </div>
 
         <aside class="panel-lateral">
 
             <section class="panel">
-                <h2>Reconocimiento de gestos</h2>
+                <div class="titulo">
+                    <i data-lucide="hand"></i>
+                    <div>
+                        <h2>Reconocimiento de gestos</h2>
+                        <p>MediaPipe Hands</p>
+                    </div>
+                </div>
 
                 <div class="contenedor-camara">
                     <video id="video" autoplay playsinline muted></video>
                     <canvas id="canvas" width="640" height="480"></canvas>
                 </div>
 
-                <p id="estado-camara" class="informacion">
-                    Cámara desactivada
-                </p>
+                <p id="estado-camara" class="informacion">Cámara desactivada</p>
 
-                <p>Gesto: <strong id="gesto-detectado">Ninguno</strong></p>
-
-                <button id="btn-camara" class="boton-principal">
-                    Activar cámara
-                </button>
+                <div class="control-camara">
+                    <button id="btn-camara">Activar cámara</button>
+                    <div class="gesto">
+                        Gesto detectado
+                        <strong id="gesto-detectado">Ninguno</strong>
+                    </div>
+                </div>
             </section>
 
             <section class="panel">
-                <h2>Entrenamiento de IA</h2>
-
-                <p class="informacion">
-                    Clasificador de gestos con TensorFlow.js
-                </p>
-
-                <div class="entrenamiento">
-                    <button id="muestra-arriba">
-                        Pulgar arriba (<span id="cantidad-arriba">0</span>)
-                    </button>
-
-                    <button id="muestra-abajo">
-                        Pulgar abajo (<span id="cantidad-abajo">0</span>)
-                    </button>
-
-                    <button id="muestra-neutral">
-                        Neutral (<span id="cantidad-neutral">0</span>)
-                    </button>
+                <div class="titulo">
+                    <i data-lucide="mic"></i>
+                    <div>
+                        <h2>Reconocimiento de sonido</h2>
+                        <p>Web Audio API</p>
+                    </div>
                 </div>
 
-                <button id="btn-entrenar" class="boton-principal">
-                    Entrenar modelo
-                </button>
+                <div class="control-audio">
+                    <i data-lucide="mic" class="microfono"></i>
 
-                <p id="estado-modelo" class="informacion">
-                    Modelo sin entrenar
-                </p>
-            </section>
-
-            <section class="panel">
-                <h2>Reconocimiento de sonidos</h2>
+                    <div>
+                        <p id="estado-microfono" class="informacion">
+                            Micrófono desactivado
+                        </p>
+                        <button id="btn-microfono">Activar micrófono</button>
+                    </div>
+                </div>
 
                 <div class="medidor">
                     <div id="nivel-audio"></div>
                 </div>
 
-                <p id="estado-microfono" class="informacion">
-                    Micrófono desactivado
-                </p>
-
-                <label for="sensibilidad">Umbral de detección</label>
+                <label for="sensibilidad">
+                    Umbral de detección
+                    <span id="valor-sensibilidad">12%</span>
+                </label>
 
                 <input type="range" id="sensibilidad"
                        min="0.02" max="0.35" step="0.01" value="0.12">
-
-                <button id="btn-microfono" class="boton-principal">
-                    Activar micrófono
-                </button>
             </section>
 
         </aside>
 
-        <section class="panel historial-panel">
-            <div class="panel-header">
-                <h2>Historial de acciones</h2>
-                <button id="limpiar-historial">Limpiar</button>
-            </div>
+<details class="panel entrenamiento-panel">
+    <summary>
+        <i data-lucide="brain"></i>
+        Entrenamiento de IA
+    </summary>
 
-            <div class="tabla-contenedor">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Hora</th>
-                            <th>Acción</th>
-                            <th>Origen</th>
-                        </tr>
-                    </thead>
-                    <tbody id="historial"></tbody>
-                </table>
-            </div>
-        </section>
+    <p class="informacion">
+        Clasificador de gestos mediante TensorFlow.js
+    </p>
+
+    <div class="entrenamiento">
+        <button id="muestra-arriba">
+            Pulgar arriba (<span id="cantidad-arriba">0</span>)
+        </button>
+
+        <button id="muestra-abajo">
+            Pulgar abajo (<span id="cantidad-abajo">0</span>)
+        </button>
+
+        <button id="muestra-neutral">
+            Neutral (<span id="cantidad-neutral">0</span>)
+        </button>
+    </div>
+
+    <button id="btn-entrenar">Entrenar modelo</button>
+
+    <p id="estado-modelo" class="informacion">
+        Modelo sin entrenar
+    </p>
+</details>
 
     </main>
 
     <footer>
-        SmartHome IA | Proyecto integrador - Dormitorio inteligente
+        <span>SmartHome IA &copy; 2026 | Módulo de dormitorio</span>
+        <span>Control inteligente mediante gestos y sonidos</span>
     </footer>
 
+    <script>
+        if (window.lucide) lucide.createIcons();
+
+        document.getElementById("sensibilidad").addEventListener("input", e => {
+            document.getElementById("valor-sensibilidad").textContent =
+                Math.round(e.target.value * 100) + "%";
+        });
+    </script>
+
     <script type="module" src="../js/dormitorio/main.js"></script>
+
 </body>
 </html>
