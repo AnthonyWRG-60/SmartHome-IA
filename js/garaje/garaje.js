@@ -17,6 +17,82 @@ const pillCamara = document.getElementById("pillCamara");
 const pillMicrofono = document.getElementById("pillMicrofono");
 const listaHistorial = document.getElementById("listaHistorial");
 
+let sirenaCtx = null;
+let sirenaOsc = null;
+let sirenaGain = null;
+let sirenaIntervalo = null;
+
+function iniciarSonidoAlarma() {
+  detenerSonidoAlarma();
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!sirenaCtx) {
+      sirenaCtx = new AudioContextClass();
+    }
+    if (sirenaCtx.state === "suspended") {
+      sirenaCtx.resume();
+    }
+
+    sirenaOsc = sirenaCtx.createOscillator();
+    const filtro = sirenaCtx.createBiquadFilter();
+    sirenaGain = sirenaCtx.createGain();
+
+    sirenaOsc.type = "sawtooth";
+    sirenaOsc.frequency.setValueAtTime(680, sirenaCtx.currentTime);
+
+    filtro.type = "lowpass";
+    filtro.frequency.setValueAtTime(2200, sirenaCtx.currentTime);
+
+    sirenaGain.gain.setValueAtTime(0.001, sirenaCtx.currentTime);
+    sirenaGain.gain.exponentialRampToValueAtTime(0.18, sirenaCtx.currentTime + 0.08);
+
+    sirenaOsc.connect(filtro);
+    filtro.connect(sirenaGain);
+    sirenaGain.connect(sirenaCtx.destination);
+
+    sirenaOsc.start();
+
+    let subiendo = true;
+    const modularSirena = () => {
+      if (!sirenaCtx || !sirenaOsc) return;
+      const ahora = sirenaCtx.currentTime;
+      sirenaOsc.frequency.cancelScheduledValues(ahora);
+      sirenaOsc.frequency.setValueAtTime(sirenaOsc.frequency.value, ahora);
+      if (subiendo) {
+        sirenaOsc.frequency.exponentialRampToValueAtTime(1380, ahora + 0.42);
+      } else {
+        sirenaOsc.frequency.exponentialRampToValueAtTime(660, ahora + 0.42);
+      }
+      subiendo = !subiendo;
+    };
+
+    modularSirena();
+    sirenaIntervalo = setInterval(modularSirena, 430);
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+function detenerSonidoAlarma() {
+  if (sirenaIntervalo) {
+    clearInterval(sirenaIntervalo);
+    sirenaIntervalo = null;
+  }
+  if (sirenaOsc) {
+    try {
+      sirenaOsc.stop();
+      sirenaOsc.disconnect();
+    } catch (e) {}
+    sirenaOsc = null;
+  }
+  if (sirenaGain) {
+    try {
+      sirenaGain.disconnect();
+    } catch (e) {}
+    sirenaGain = null;
+  }
+}
+
 function controlarReflector(encender, origen = "Sistema") {
   if (estadoGaraje.reflector === encender) return;
   estadoGaraje.reflector = encender;
@@ -49,6 +125,12 @@ function controlarAlarma(activar, origen = "Sistema") {
   escenaGaraje.classList.toggle("alarm-on", activar);
   badgeAlarma.textContent = activar ? "ACTIVADA" : "DESACTIVADA";
   badgeAlarma.className = `device-badge ${activar ? "alert" : "off"}`;
+
+  if (activar) {
+    iniciarSonidoAlarma();
+  } else {
+    detenerSonidoAlarma();
+  }
 
   registrarHistorial(`🚨 Alarma ${activar ? "activada" : "desactivada"} (${origen})`);
   actualizarEstadoGeneral();
@@ -362,7 +444,12 @@ document.addEventListener("pointerdown", () => {
   if (audioCtx && audioCtx.state === "suspended") {
     audioCtx.resume();
   }
+  if (sirenaCtx && sirenaCtx.state === "suspended") {
+    sirenaCtx.resume();
+  }
 }, { once: true });
+
+window.addEventListener("beforeunload", detenerSonidoAlarma);
 
 window.addEventListener("DOMContentLoaded", () => {
   iniciarCamaraAutomatica();
