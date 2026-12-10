@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartHome IA - Garaje Inteligente</title>
+  <link rel="stylesheet" href="../css/garaje.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
+        </svg>
+      </div>
+      <div>
+        <h1>SmartHome <span>IA</span></h1>
+        <p>Automatización inteligente del hogar</p>
+      </div>
+    </div>
+
+    <nav class="nav-rooms">
+      <span class="nav-item">🏠 Inicio</span>
+      <span class="nav-item">🛋️ Sala</span>
+      <span class="nav-item">🍳 Cocina</span>
+      <span class="nav-item">🛏️ Dormitorio</span>
+      <span class="nav-item active">🚗 Garaje</span>
+    </nav>
+
+    <div class="sensor-status-group">
+      <span id="pillCamara" class="sensor-pill">● Cámara</span>
+      <span id="pillMicrofono" class="sensor-pill">● Micrófono</span>
+      <span class="sensor-pill online">● En línea</span>
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <section class="panel garage-panel">
+      <div class="panel-header">
+        <div class="panel-title-wrap">
+          <div class="title-icon-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 9l9-6 9 6v11a1 1 0 0 1-1 1h-2v-7H6v7H4a1 1 0 0 1-1-1V9z"/>
+              <path d="M8 17h8M8 14h8"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Garaje Inteligente</h2>
+            <p class="panel-subtitle">Vista desde el interior del vehículo • Control por gestos y aplausos</p>
+          </div>
+        </div>
+        <div class="header-badges">
+          <span id="estadoGeneral" class="status-pill">Garaje asegurado</span>
+          <span class="env-badge">🚗 Ambiente de garaje</span>
+        </div>
+      </div>
+
+      <div id="escenaGaraje" class="garage-scene">
+        <div class="ceiling-structure">
+          <div class="ceiling-led-strip left"></div>
+          <div id="reflectorVisual" class="reflector-lamp">
+            <div class="reflector-lens"></div>
+          </div>
+          <div class="ceiling-led-strip right"></div>
+          <div id="alarmaVisual" class="alarm-siren">
+            <div class="siren-dome"></div>
+          </div>
+        </div>
+
+        <div id="hazLuz" class="light-beam"></div>
+
+        <div class="garage-architecture">
+          <div class="side-wall left-wall">
+            <div class="wall-panel"></div>
+            <div class="wall-panel"></div>
+            <div class="wall-sconce"></div>
+          </div>
+
+          <div class="garage-door-frame">
+            <div class="neon-door-trim"></div>
+
+            <div class="outside-street">
+              <div class="sky-backdrop">
+                <div class="stars-layer"></div>
+                <div class="moon-disc"></div>
+                <div class="horizon-haze"></div>
+                <div class="city-buildings">
+                  <div class="bldg b1"></div>
+                  <div class="bldg b2"></div>
+                  <div class="bldg b3"></div>
+                  <div class="bldg b4"></div>
+                  <div class="bldg b5"></div>
+                  <div class="bldg b6"></div>
+                  <div class="bldg b7"></div>
+                </div>
+                <div class="trees-silhouette"></div>
+              </div>
+
+              <div class="road-perspective">
+                <div class="sidewalk sw-left"></div>
+                <div class="sidewalk sw-right"></div>
+                <div class="asphalt-surface">
+                  <div class="road-edge left"></div>
+                  <div class="road-center-line"></div>
+                  <div class="road-edge right"></div>
+                  <div class="asphalt-reflection"></div>
+                </div>
+                <div class="street-light sl-left">
+                  <div class="sl-pole"></div>
+                  <div class="sl-head"></div>
+                  <div class="sl-glow"></div>
+                </div>
+                <div class="street-light sl-right">
+                  <div class="sl-pole"></div>
+                  <div class="sl-head"></div>
+                  <div class="sl-glow"></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="portonVisual" class="garage-door">
+              <div class="door-section top-windows">
+                <div class="door-window"></div>
+                <div class="door-window"></div>
+                <div class="door-window"></div>
+                <div class="door-window"></div>
+              </div>
+              <div class="door-section">
+                <div class="wood-cassette"></div>
+                <div class="wood-cassette"></div>
+                <div class="wood-cassette"></div>
+                <div class="wood-cassette"></div>
+              </div>
+              <div class="door-section">
+                <div class="wood-cassette"></div>
+                <div class="wood-cassette"></div>
+                <div class="wood-cassette"></div>
+                <div class="wood-cassette"></div>
+              </div>
+              <div class="door-section">
+                <div class="wood-cassette"></div>
+                <div class="wood-cassette"></div>
+                <div class="wood-cassette"></div>
+                <div class="wood-cassette"></div>
+              </div>
+              <div class="door-handle"></div>
+              <span id="textoPorton" class="door-label">CERRADO</span>
+            </div>
+          </div>
+
+          <div class="side-wall right-wall">
+            <div class="wall-panel"></div>
+            <div class="wall-panel"></div>
+            <div class="wall-sconce"></div>
+          </div>
+        </div>
+
+        <div class="garage-concrete-floor">
+          <div class="floor-reflection"></div>
+        </div>
+
+        <div class="car-cockpit">
+          <div class="windshield-glare"></div>
+          <div class="pillar-left"></div>
+          <div class="pillar-right"></div>
+
+          <div class="rearview-mirror-mount"></div>
+          <div class="rearview-mirror">
+            <div class="mirror-glass"></div>
+          </div>
+
+          <div class="car-hood">
+            <div class="hood-crease left"></div>
+            <div class="hood-crease right"></div>
+          </div>
+
+          <div class="car-dashboard">
+            <div class="dash-ambient-line"></div>
+            <div class="dash-vent left"></div>
+            <div class="dash-cluster">
+              <span class="dash-speed">00 <small>km/h</small></span>
+              <span class="dash-gear">P</span>
+            </div>
+            <div class="dash-infotainment">
+              <span class="info-dot"></span>
+              <span>SMARTHOME IA</span>
+            </div>
+            <div class="dash-vent right"></div>
+          </div>
+
+          <div class="steering-wheel">
+            <div class="wheel-spoke-left"></div>
+            <div class="wheel-spoke-right"></div>
+            <div class="wheel-spoke-bottom"></div>
+            <div class="wheel-center">
+              <div class="wheel-emblem"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="devices-section">
+        <div class="devices-header">
+          <span class="gear-icon">⚙️</span>
+          <div>
+            <h3>Dispositivos del garaje</h3>
+            <p>Control y estado de tus artefactos.</p>
+          </div>
+        </div>
+
+        <div class="devices-grid">
+          <article class="device-card" id="cardReflector">
+            <div class="device-thumb thumb-light">
+              <svg viewBox="0 0 64 64" class="thumb-svg">
+                <defs>
+                  <radialGradient id="bulbGlow" cx="50%" cy="40%" r="50%">
+                    <stop offset="0%" stop-color="#fef08a"/>
+                    <stop offset="55%" stop-color="#f59e0b"/>
+                    <stop offset="100%" stop-color="#78350f"/>
+                  </radialGradient>
+                </defs>
+                <path d="M22 36c-4-4-6-9-6-14a16 16 0 1 1 32 0c0 5-2 10-6 14l-2 6H24l-2-6z" fill="url(#bulbGlow)" stroke="#fde047" stroke-width="1.5"/>
+                <rect x="25" y="43" width="14" height="4" rx="1.5" fill="#94a3b8"/>
+                <rect x="26" y="48" width="12" height="4" rx="1.5" fill="#64748b"/>
+                <path d="M28 53h8l-2 3h-4l-2-3z" fill="#475569"/>
+              </svg>
+            </div>
+            <div class="device-info">
+              <h4>Reflector</h4>
+              <div class="device-state-row">
+                <span class="state-dot"></span>
+                <span id="badgeReflector" class="device-badge off">APAGADO</span>
+              </div>
+              <div class="gesture-chip">👏 1 aplauso / 👏👏 2 aplausos</div>
+            </div>
+          </article>
+
+          <article class="device-card" id="cardPorton">
+            <div class="device-thumb thumb-door">
+              <div class="mini-door-frame">
+                <div class="mini-door-panel"></div>
+                <div class="mini-door-panel"></div>
+                <div class="mini-door-panel"></div>
+              </div>
+            </div>
+            <div class="device-info">
+              <h4>Portón Eléctrico</h4>
+              <div class="device-state-row">
+                <span class="state-dot"></span>
+                <span id="badgePorton" class="device-badge off">CERRADO</span>
+              </div>
+              <div class="gesture-chip">✊ Puño cerrado / 🖐️ Mano abierta</div>
+            </div>
+          </article>
+
+          <article class="device-card" id="cardAlarma">
+            <div class="device-thumb thumb-alarm">
+              <svg viewBox="0 0 64 64" class="thumb-svg">
+                <defs>
+                  <radialGradient id="sirenGrad" cx="40%" cy="35%" r="60%">
+                    <stop offset="0%" stop-color="#fca5a5"/>
+                    <stop offset="50%" stop-color="#ef4444"/>
+                    <stop offset="100%" stop-color="#7f1d1d"/>
+                  </radialGradient>
+                </defs>
+                <path d="M20 42V28a12 12 0 0 1 24 0v14H20z" fill="url(#sirenGrad)" stroke="#f87171" stroke-width="1.5"/>
+                <rect x="15" y="42" width="34" height="7" rx="3" fill="#334155" stroke="#64748b" stroke-width="1.2"/>
+                <line x1="32" y1="7" x2="32" y2="12" stroke="#fca5a5" stroke-width="2" stroke-linecap="round"/>
+                <line x1="14" y1="15" x2="18" y2="19" stroke="#fca5a5" stroke-width="2" stroke-linecap="round"/>
+                <line x1="50" y1="15" x2="46" y2="19" stroke="#fca5a5" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="device-info">
+              <h4>Alarma</h4>
+              <div class="device-state-row">
+                <span class="state-dot"></span>
+                <span id="badgeAlarma" class="device-badge off">DESACTIVADA</span>
+              </div>
+              <div class="gesture-chip">✌️ Dos dedos juntos / 👌 OK</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side-column">
+      <section class="panel">
+        <div class="panel-header compact">
+          <div class="panel-title-wrap">
+            <span class="side-icon">🖐️</span>
+            <div>
+              <h2>Reconocimiento de gestos</h2>
+              <p class="panel-subtitle">MediaPipe Hands</p>
+            </div>
+          </div>
+          <span class="pill-tag blue">IA</span>
+        </div>
+
+        <div class="camera-box">
+          <video id="videoInput" class="hidden" playsinline></video>
+          <canvas id="canvasOutput" width="480" height="320"></canvas>
+          <div id="cameraPlaceholder" class="camera-placeholder">
+            Iniciando cámara y MediaPipe Hands...
+          </div>
+        </div>
+
+        <div class="camera-footer">
+          <span class="cam-live-text"><i class="dot-green"></i> Cámara activa</span>
+          <div class="gesture-readout">
+            <small>Gesto detectado:</small>
+            <span id="gestoActual" class="gesture-value">Sin mano</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header compact">
+          <div class="panel-title-wrap">
+            <span class="side-icon">🎙️</span>
+            <div>
+              <h2>Reconocimiento de sonido</h2>
+              <p class="panel-subtitle">Web Audio API</p>
+            </div>
+          </div>
+          <span class="pill-tag green">AUDIO</span>
+        </div>
+
+        <div class="audio-visual-box">
+          <div class="mic-circle">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>
+            </svg>
+          </div>
+          <div class="audio-status-info">
+            <span class="mic-active-label"><i class="dot-green"></i> Micrófono activo</span>
+            <span id="estadoAudio" class="audio-substatus">Escuchando aplausos...</span>
+            <div class="audio-meter-wrap">
+              <div id="barraAudio" class="audio-meter-bar"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slider-row">
+          <label for="sensibilidadAudio">Sensibilidad:</label>
+          <input type="range" id="sensibilidadAudio" min="20" max="90" value="72" />
+          <span id="valorSensibilidad">72</span>
+        </div>
+      </section>
+
+      <section class="panel history-panel">
+        <div class="panel-header compact">
+          <div class="panel-title-wrap">
+            <span class="side-icon">🕒</span>
+            <h2>Historial de acciones</h2>
+          </div>
+          <span class="pill-tag live">LIVE</span>
+        </div>
+        <ul id="listaHistorial" class="history-list">
+          <li class="history-empty">Esperando gestos o aplausos...</li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="bottom-bar">
+    <span>🏠 SmartHome IA © 2026 | Módulo de Garaje</span>
+    <span>✨ Control inteligente mediante gestos y sonidos</span>
+  </footer>
+
+  <script src="../js/garaje/garaje.js"></script>
+</body>
+</html>
