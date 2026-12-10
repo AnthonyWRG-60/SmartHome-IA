@@ -19,126 +19,79 @@ const listaHistorial = document.getElementById("listaHistorial");
 
 let musicaCtx = null;
 let masterMusicaGain = null;
-let ruidoBuffer = null;
 let musicaIntervalo = null;
 let pasoActual = 0;
 
-function crearBufferRuido(ctx) {
-  const longitud = ctx.sampleRate * 0.5;
-  const buffer = ctx.createBuffer(1, longitud, ctx.sampleRate);
-  const datos = buffer.getChannelData(0);
-  for (let i = 0; i < longitud; i++) {
-    datos[i] = Math.random() * 2 - 1;
-  }
-  return buffer;
-}
-
-function dispararKick(tiempo) {
-  const osc = musicaCtx.createOscillator();
-  const gain = musicaCtx.createGain();
-  osc.type = "sine";
-  osc.frequency.setValueAtTime(155, tiempo);
-  osc.frequency.exponentialRampToValueAtTime(42, tiempo + 0.14);
-
-  gain.gain.setValueAtTime(0.85, tiempo);
-  gain.gain.exponentialRampToValueAtTime(0.001, tiempo + 0.28);
-
-  osc.connect(gain);
-  gain.connect(masterMusicaGain);
-  osc.start(tiempo);
-  osc.stop(tiempo + 0.29);
-}
-
-function dispararHiHat(tiempo, abierto = false) {
-  const source = musicaCtx.createBufferSource();
-  source.buffer = ruidoBuffer;
-
+function tocarNotaOcarina(tiempo, frecuencia, duracionSeg) {
+  const oscPrincipal = musicaCtx.createOscillator();
+  const oscArmonico = musicaCtx.createOscillator();
+  const vibratoOsc = musicaCtx.createOscillator();
+  const vibratoGain = musicaCtx.createGain();
   const filtro = musicaCtx.createBiquadFilter();
-  filtro.type = "highpass";
-  filtro.frequency.setValueAtTime(7500, tiempo);
-
   const gain = musicaCtx.createGain();
-  const duracion = abierto ? 0.16 : 0.05;
-  gain.gain.setValueAtTime(abierto ? 0.24 : 0.12, tiempo);
-  gain.gain.exponentialRampToValueAtTime(0.001, tiempo + duracion);
 
-  source.connect(filtro);
+  oscPrincipal.type = "sine";
+  oscPrincipal.frequency.setValueAtTime(frecuencia, tiempo);
+
+  oscArmonico.type = "triangle";
+  oscArmonico.frequency.setValueAtTime(frecuencia, tiempo);
+
+  vibratoOsc.type = "sine";
+  vibratoOsc.frequency.setValueAtTime(5.4, tiempo);
+  vibratoGain.gain.setValueAtTime(0, tiempo);
+  vibratoGain.gain.linearRampToValueAtTime(5.5, tiempo + Math.min(0.35, duracionSeg * 0.6));
+
+  vibratoOsc.connect(vibratoGain);
+  vibratoGain.connect(oscPrincipal.frequency);
+  vibratoGain.connect(oscArmonico.frequency);
+
+  filtro.type = "lowpass";
+  filtro.frequency.setValueAtTime(2100, tiempo);
+
+  const gainArmonico = musicaCtx.createGain();
+  gainArmonico.gain.setValueAtTime(0.18, tiempo);
+
+  gain.gain.setValueAtTime(0.001, tiempo);
+  gain.gain.linearRampToValueAtTime(0.42, tiempo + 0.065);
+  gain.gain.setValueAtTime(0.38, tiempo + Math.max(0.08, duracionSeg - 0.09));
+  gain.gain.exponentialRampToValueAtTime(0.001, tiempo + duracionSeg + 0.04);
+
+  oscPrincipal.connect(filtro);
+  oscArmonico.connect(gainArmonico);
+  gainArmonico.connect(filtro);
   filtro.connect(gain);
   gain.connect(masterMusicaGain);
-  source.start(tiempo);
-  source.stop(tiempo + duracion + 0.01);
+
+  oscPrincipal.start(tiempo);
+  oscArmonico.start(tiempo);
+  vibratoOsc.start(tiempo);
+
+  oscPrincipal.stop(tiempo + duracionSeg + 0.05);
+  oscArmonico.stop(tiempo + duracionSeg + 0.05);
+  vibratoOsc.stop(tiempo + duracionSeg + 0.05);
 }
 
-function dispararClap(tiempo) {
-  const source = musicaCtx.createBufferSource();
-  source.buffer = ruidoBuffer;
-
-  const filtro = musicaCtx.createBiquadFilter();
-  filtro.type = "bandpass";
-  filtro.frequency.setValueAtTime(1400, tiempo);
-  filtro.Q.setValueAtTime(1.2, tiempo);
-
-  const gain = musicaCtx.createGain();
-  gain.gain.setValueAtTime(0.38, tiempo);
-  gain.gain.exponentialRampToValueAtTime(0.001, tiempo + 0.17);
-
-  source.connect(filtro);
-  filtro.connect(gain);
-  gain.connect(masterMusicaGain);
-  source.start(tiempo);
-  source.stop(tiempo + 0.18);
-}
-
-function dispararBajo(tiempo, frecuencia) {
+function tocarArpaAcompanamiento(tiempo, frecuencia) {
   const osc = musicaCtx.createOscillator();
   const filtro = musicaCtx.createBiquadFilter();
   const gain = musicaCtx.createGain();
 
-  osc.type = "sawtooth";
+  osc.type = "triangle";
   osc.frequency.setValueAtTime(frecuencia, tiempo);
 
   filtro.type = "lowpass";
-  filtro.frequency.setValueAtTime(680, tiempo);
-  filtro.frequency.exponentialRampToValueAtTime(160, tiempo + 0.18);
-  filtro.Q.setValueAtTime(5, tiempo);
+  filtro.frequency.setValueAtTime(950, tiempo);
 
-  gain.gain.setValueAtTime(0.34, tiempo);
-  gain.gain.exponentialRampToValueAtTime(0.001, tiempo + 0.2);
+  gain.gain.setValueAtTime(0.001, tiempo);
+  gain.gain.linearRampToValueAtTime(0.18, tiempo + 0.025);
+  gain.gain.exponentialRampToValueAtTime(0.001, tiempo + 0.85);
 
   osc.connect(filtro);
   filtro.connect(gain);
   gain.connect(masterMusicaGain);
+
   osc.start(tiempo);
-  osc.stop(tiempo + 0.21);
-}
-
-function dispararSynth(tiempo, frecuencia) {
-  const osc1 = musicaCtx.createOscillator();
-  const osc2 = musicaCtx.createOscillator();
-  const filtro = musicaCtx.createBiquadFilter();
-  const gain = musicaCtx.createGain();
-
-  osc1.type = "sawtooth";
-  osc2.type = "square";
-  osc1.frequency.setValueAtTime(frecuencia, tiempo);
-  osc2.frequency.setValueAtTime(frecuencia * 1.006, tiempo);
-
-  filtro.type = "lowpass";
-  filtro.frequency.setValueAtTime(2800, tiempo);
-  filtro.frequency.exponentialRampToValueAtTime(750, tiempo + 0.16);
-
-  gain.gain.setValueAtTime(0.16, tiempo);
-  gain.gain.exponentialRampToValueAtTime(0.001, tiempo + 0.17);
-
-  osc1.connect(filtro);
-  osc2.connect(filtro);
-  filtro.connect(gain);
-  gain.connect(masterMusicaGain);
-
-  osc1.start(tiempo);
-  osc2.start(tiempo);
-  osc1.stop(tiempo + 0.18);
-  osc2.stop(tiempo + 0.18);
+  osc.stop(tiempo + 0.88);
 }
 
 function iniciarSonidoAlarma() {
@@ -147,58 +100,102 @@ function iniciarSonidoAlarma() {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!musicaCtx) {
       musicaCtx = new AudioContextClass();
-      ruidoBuffer = crearBufferRuido(musicaCtx);
     }
     if (musicaCtx.state === "suspended") {
       musicaCtx.resume();
     }
 
     masterMusicaGain = musicaCtx.createGain();
-    masterMusicaGain.gain.setValueAtTime(0.45, musicaCtx.currentTime);
+    masterMusicaGain.gain.setValueAtTime(0.55, musicaCtx.currentTime);
     masterMusicaGain.connect(musicaCtx.destination);
 
-    const notasBajo = [
-      55.0, 55.0, 110.0, 55.0,
-      55.0, 55.0, 110.0, 65.41,
-      43.65, 43.65, 87.31, 43.65,
-      49.0, 49.0, 98.0, 65.41
-    ];
+    const pasoMs = 245;
+    const pasoSeg = pasoMs / 1000;
 
-    const notasLead = [
-      440.0, 523.25, 659.25, 523.25,
-      880.0, 659.25, 523.25, 659.25,
-      349.23, 440.0, 523.25, 659.25,
-      392.0, 493.88, 587.33, 659.25
+    const partituraTapion = [
+      [880.00, 2, 146.83], [0, 0, 0],
+      [1174.66, 3, 220.00], [0, 0, 0], [0, 0, 0],
+      [1046.50, 1, 293.66],
+      [932.33, 2, 116.54], [0, 0, 0],
+      [880.00, 2, 174.61], [0, 0, 0],
+
+      [783.99, 4, 196.00], [0, 0, 0], [0, 0, 293.66], [0, 0, 0],
+      [880.00, 4, 220.00], [0, 0, 0], [0, 0, 329.63], [0, 0, 0],
+
+      [698.46, 3, 174.61], [0, 0, 0], [0, 0, 220.00],
+      [783.99, 1, 261.63],
+      [880.00, 2, 196.00], [0, 0, 0],
+      [783.99, 2, 233.08], [0, 0, 0],
+
+      [659.25, 6, 220.00], [0, 0, 0], [0, 0, 261.63], [0, 0, 0], [0, 0, 329.63], [0, 0, 0],
+      [0, 0, 220.00], [0, 0, 0],
+
+      [880.00, 2, 146.83], [0, 0, 0],
+      [1174.66, 3, 220.00], [0, 0, 0], [0, 0, 0],
+      [1046.50, 1, 293.66],
+      [932.33, 2, 116.54], [0, 0, 0],
+      [880.00, 2, 174.61], [0, 0, 0],
+
+      [783.99, 4, 196.00], [0, 0, 0], [0, 0, 293.66], [0, 0, 0],
+      [880.00, 2, 220.00], [0, 0, 0],
+      [1046.50, 2, 261.63], [0, 0, 0],
+
+      [932.33, 3, 116.54], [0, 0, 0], [0, 0, 174.61],
+      [880.00, 1, 233.08],
+      [783.99, 2, 196.00], [0, 0, 0],
+      [698.46, 2, 174.61], [0, 0, 0],
+
+      [659.25, 3, 220.00], [0, 0, 0], [0, 0, 0],
+      [587.33, 5, 146.83], [0, 0, 0], [0, 0, 220.00], [0, 0, 293.66], [0, 0, 0],
+
+      [698.46, 2, 174.61], [0, 0, 0],
+      [783.99, 2, 261.63], [0, 0, 0],
+      [880.00, 4, 146.83], [0, 0, 0], [0, 0, 220.00], [0, 0, 0],
+
+      [783.99, 2, 196.00], [0, 0, 0],
+      [880.00, 2, 293.66], [0, 0, 0],
+      [932.33, 4, 116.54], [0, 0, 0], [0, 0, 174.61], [0, 0, 0],
+
+      [880.00, 2, 174.61], [0, 0, 0],
+      [932.33, 2, 233.08], [0, 0, 0],
+      [1046.50, 2, 130.81], [0, 0, 0],
+      [1174.66, 2, 196.00], [0, 0, 0],
+
+      [1046.50, 6, 130.81], [0, 0, 0], [0, 0, 196.00], [0, 0, 0], [0, 0, 261.63], [0, 0, 0],
+      [880.00, 2, 220.00], [0, 0, 0],
+
+      [932.33, 2, 116.54], [0, 0, 0],
+      [880.00, 2, 174.61], [0, 0, 0],
+      [783.99, 2, 196.00], [0, 0, 0],
+      [698.46, 2, 233.08], [0, 0, 0],
+
+      [783.99, 4, 196.00], [0, 0, 0], [0, 0, 293.66], [0, 0, 0],
+      [880.00, 4, 220.00], [0, 0, 0], [0, 0, 329.63], [0, 0, 0],
+
+      [698.46, 2, 174.61], [0, 0, 0],
+      [659.25, 2, 220.00], [0, 0, 0],
+      [587.33, 6, 146.83], [0, 0, 0], [0, 0, 220.00], [0, 0, 293.66], [0, 0, 0], [0, 0, 0]
     ];
 
     pasoActual = 0;
 
     const tocarPaso = () => {
       if (!musicaCtx || !masterMusicaGain) return;
-      const t = musicaCtx.currentTime + 0.01;
-      const s = pasoActual % 16;
+      const t = musicaCtx.currentTime + 0.015;
+      const [freqOcarina, duracionPasos, freqArpa] = partituraTapion[pasoActual % partituraTapion.length];
 
-      if (s % 4 === 0) {
-        dispararKick(t);
+      if (freqOcarina > 0 && duracionPasos > 0) {
+        tocarNotaOcarina(t, freqOcarina, duracionPasos * pasoSeg);
       }
-      if (s === 4 || s === 12) {
-        dispararClap(t);
+      if (freqArpa > 0) {
+        tocarArpaAcompanamiento(t, freqArpa);
       }
-      if (s % 4 === 2) {
-        dispararHiHat(t, true);
-      } else {
-        dispararHiHat(t, false);
-      }
-      if (s % 2 === 1 || s % 4 === 0) {
-        dispararBajo(t, notasBajo[s]);
-      }
-      dispararSynth(t, notasLead[s]);
 
       pasoActual++;
     };
 
     tocarPaso();
-    musicaIntervalo = setInterval(tocarPaso, 117);
+    musicaIntervalo = setInterval(tocarPaso, pasoMs);
   } catch (err) {
     console.error(err);
   }
