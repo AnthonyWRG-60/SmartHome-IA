@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartHome IA | Inicio</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+    <header class="encabezado">
+        <div class="identidad">
+            <i data-lucide="house"></i>
+            <div>
+                <h1>SmartHome <span>IA</span></h1>
+                <p>Automatización inteligente del hogar</p>
+            </div>
+        </div>
+
+        <nav class="navegacion">
+            <a href="index.html" class="seleccionado">
+                <i data-lucide="house"></i> Inicio
+            </a>
+
+            <a href="ambientes/dormitorio.html">
+                <i data-lucide="bed-double"></i> Dormitorio
+            </a>
+
+            <a href="ambientes/garaje.html">
+                <i data-lucide="car"></i> Garaje
+            </a>
+
+            <a href="ambientes/cocina.html">
+                <i data-lucide="cooking-pot"></i> Cocina
+            </a>
+        </nav>
+    </header>
+
+    <main>
+
+        <section class="bienvenida">
+            <div class="logo-principal">
+                <i data-lucide="house"></i>
+            </div>
+
+            <h2>Bienvenido a SmartHome <span>IA</span></h2>
+            <p>Controla tu hogar mediante gestos y sonidos.</p>
+            <p>Selecciona un ambiente para comenzar.</p>
+        </section>
+
+        <section class="ambientes">
+
+            <article class="tarjeta">
+                <img src="recursos/imagenes/dormitorio.jpg" alt="Dormitorio inteligente">
+
+                <div class="contenido">
+                    <h3>
+                        <i data-lucide="bed-double"></i>
+                        Dormitorio
+                    </h3>
+
+                    <p>Controla la iluminación, las cortinas y el ventilador mediante gestos y aplausos.</p>
+
+                    <a href="ambientes/dormitorio.html" class="boton">
+                        Ingresar al dormitorio
+                        <i data-lucide="arrow-right"></i>
+                    </a>
+                </div>
+            </article>
+
+            <article class="tarjeta">
+                <img src="recursos/imagenes/garaje.jpg" alt="Garaje inteligente">
+
+                <div class="contenido">
+                    <h3>
+                        <i data-lucide="car"></i>
+                        Garaje
+                    </h3>
+
+                    <p>Controla los dispositivos virtuales de tu garaje mediante comandos inteligentes.</p>
+
+                    <a href="ambientes/garaje.html" class="boton">
+                        Ingresar al garaje
+                        <i data-lucide="arrow-right"></i>
+                    </a>
+                </div>
+            </article>
+
+            <article class="tarjeta">
+                <img src="recursos/imagenes/cocina.jpg" alt="Cocina inteligente">
+
+                <div class="contenido">
+                    <h3>
+                        <i data-lucide="cooking-pot"></i>
+                        Cocina
+                    </h3>
+
+                    <p>Controla los artefactos de la cocina mediante el reconocimiento de gestos y sonidos.</p>
+
+                    <a href="ambientes/cocina.html" class="boton">
+                        Ingresar a la cocina
+                        <i data-lucide="arrow-right"></i>
+                    </a>
+                </div>
+            </article>
+
+        </section>
+
+        <section class="tecnologias">
+            <div>
+                <i data-lucide="scan-hand"></i>
+                <span>MediaPipe Hands</span>
+            </div>
+
+            <div>
+                <i data-lucide="brain"></i>
+                <span>TensorFlow.js</span>
+            </div>
+
+            <div>
+                <i data-lucide="audio-lines"></i>
+                <span>Web Audio API</span>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <span>SmartHome IA &copy; 2026 | Proyecto integrador</span>
+        <span>Control inteligente mediante gestos y sonidos</span>
+    </footer>
+
+    <script>
+        if (window.lucide) lucide.createIcons();
+    </script>
+
+</body>
+</html>

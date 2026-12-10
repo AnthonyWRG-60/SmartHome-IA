@@ -1,12 +1,5 @@
 
-import {
-    ejecutarDispositivo
-} from "./dispositivos.js";
-
-import {
-    registrarAccion,
-    limpiarHistorial
-} from "./historial.js";
+import { ejecutarDispositivo } from "./dispositivos.js";
 
 import {
     iniciarAudio,
@@ -24,186 +17,136 @@ import {
 let camaraActiva = false;
 let microfonoActivo = false;
 
-/* Procesamiento central de comandos */
-
-export function procesarComando(comando, origen = "Manual") {
-
-    const resultado = ejecutarDispositivo(comando);
-
-    if (resultado) {
-
-        registrarAccion(resultado, origen);
-
-        console.log(
-            `[SmartHome IA] ${resultado} - ${origen}`
-        );
-    }
+function procesarComando(comando) {
+    ejecutarDispositivo(comando);
 }
 
-/* Controles manuales */
+// Controles manuales
 
 document.querySelectorAll("[data-comando]").forEach(boton => {
-
     boton.addEventListener("click", () => {
-
-        procesarComando(
-            boton.dataset.comando,
-            "Control manual"
-        );
+        procesarComando(boton.dataset.comando);
     });
 });
 
-/* Control de cámara */
+// Cámara
 
-const botonCamara = document.getElementById("btn-camara");
+const btnCamara = document.getElementById("btn-camara");
 
-botonCamara.addEventListener("click", async () => {
-
-    botonCamara.disabled = true;
+btnCamara.addEventListener("click", async () => {
+    btnCamara.disabled = true;
 
     try {
-
         if (!camaraActiva) {
-
             await iniciarGestos(procesarComando);
 
             camaraActiva = true;
-
-            botonCamara.textContent = "Desactivar cámara";
-
-            registrarAccion("Cámara activada", "Sistema");
+            btnCamara.textContent = "Desactivar cámara";
 
         } else {
-
             await detenerGestos();
 
             camaraActiva = false;
-
-            botonCamara.textContent = "Activar cámara";
-
-            registrarAccion("Cámara desactivada", "Sistema");
+            btnCamara.textContent = "Activar cámara";
         }
 
     } catch (error) {
+        console.error(error);
 
         document.getElementById("estado-camara").textContent =
-            "No se pudo activar la cámara: " + error.message;
+            "Error de cámara: " + error.message;
 
     } finally {
-
-        botonCamara.disabled = false;
+        btnCamara.disabled = false;
     }
 });
 
-/* Control de micrófono */
+// Micrófono
 
-const botonMicrofono = document.getElementById("btn-microfono");
+const btnMicrofono = document.getElementById("btn-microfono");
 
-botonMicrofono.addEventListener("click", async () => {
-
-    botonMicrofono.disabled = true;
+btnMicrofono.addEventListener("click", async () => {
+    btnMicrofono.disabled = true;
 
     try {
-
         if (!microfonoActivo) {
-
             await iniciarAudio(procesarComando);
 
             microfonoActivo = true;
-
-            botonMicrofono.textContent = "Desactivar micrófono";
-
-            registrarAccion("Micrófono activado", "Sistema");
+            btnMicrofono.textContent = "Desactivar micrófono";
 
         } else {
-
             await detenerAudio();
 
             microfonoActivo = false;
-
-            botonMicrofono.textContent = "Activar micrófono";
-
-            registrarAccion("Micrófono desactivado", "Sistema");
+            btnMicrofono.textContent = "Activar micrófono";
         }
 
     } catch (error) {
+        console.error(error);
 
         await detenerAudio();
+
+        microfonoActivo = false;
+        btnMicrofono.textContent = "Activar micrófono";
 
         document.getElementById("estado-microfono").textContent =
             "Error de micrófono: " + error.message;
 
     } finally {
-
-        botonMicrofono.disabled = false;
+        btnMicrofono.disabled = false;
     }
 });
 
-/* Capturar muestras para TensorFlow.js */
+// Captura de muestras
+
+const estadoModelo = document.getElementById("estado-modelo");
 
 ["arriba", "abajo", "neutral"].forEach(etiqueta => {
 
-    document.getElementById(
-        `muestra-${etiqueta}`
-    ).addEventListener("click", () => {
+    const boton = document.getElementById(`muestra-${etiqueta}`);
 
-        const guardado = guardarMuestra(etiqueta);
+    boton.addEventListener("click", () => {
 
-        if (!guardado) {
+        if (guardarMuestra(etiqueta)) {
 
-            document.getElementById("estado-modelo").textContent =
-                "Activa la cámara y muestra tu mano.";
+            estadoModelo.textContent =
+                `Muestra de ${etiqueta} guardada`;
 
         } else {
 
-            document.getElementById("estado-modelo").textContent =
-                `Muestra de ${etiqueta} guardada`;
+            estadoModelo.textContent =
+                "Activa la cámara y muestra tu mano.";
         }
     });
 });
 
-/* Entrenamiento */
+// Entrenamiento del modelo
 
-const botonEntrenar = document.getElementById("btn-entrenar");
+const btnEntrenar = document.getElementById("btn-entrenar");
 
-botonEntrenar.addEventListener("click", async () => {
+btnEntrenar.addEventListener("click", async () => {
 
-    botonEntrenar.disabled = true;
+    btnEntrenar.disabled = true;
 
     try {
-
         await entrenarModelo();
 
-    } finally {
+    } catch (error) {
+        console.error(error);
 
-        botonEntrenar.disabled = false;
+        estadoModelo.textContent =
+            "Error de entrenamiento: " + error.message;
+
+    } finally {
+        btnEntrenar.disabled = false;
     }
 });
 
-/* Limpiar historial */
+// Cargar modelo previamente entrenado
 
-document.getElementById(
-    "limpiar-historial"
-).addEventListener("click", limpiarHistorial);
-
-/* Inicialización */
-
-async function iniciarSistema() {
-
-    registrarAccion(
-        "Dormitorio inteligente iniciado",
-        "Sistema"
-    );
-
-    if (typeof tf !== "undefined") {
-
-        await cargarModelo();
-
-    } else {
-
-        document.getElementById("estado-modelo").textContent =
-            "TensorFlow.js no pudo cargarse";
-    }
+if (typeof tf !== "undefined") {
+    cargarModelo();
+} else {
+    estadoModelo.textContent = "TensorFlow.js no pudo cargarse";
 }
-
-iniciarSistema();
