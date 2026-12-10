@@ -1,0 +1,503 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#061321">
+
+    <title>SmartHome IA | Cocina</title>
+
+    <link rel="stylesheet" href="../css/cocina.css">
+
+    <!-- MediaPipe -->
+    <script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+
+    <!-- JavaScript del modulo -->
+    <script defer src="../js/cocina/cocina.js"></script>
+    <script defer src="../js/cocina/cocina-gestos.js"></script>
+    <script defer src="../js/cocina/cocina-audio.js"></script>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- ENCABEZADO -->
+    <header class="topbar">
+
+        <a href="../index.html" class="brand">
+            <div class="brand-logo">⌂</div>
+
+            <div>
+                <h2>SmartHome <span>IA</span></h2>
+                <p>Automatización inteligente del hogar</p>
+            </div>
+        </a>
+
+        <nav class="navigation">
+            <a href="../index.html">⌂ Inicio</a>
+            <span>▣ Sala</span>
+            <a href="cocina.html" class="active">♧ Cocina</a>
+            <span>▣ Dormitorio</span>
+        </nav>
+
+        <div class="online">
+            <i></i> En línea
+        </div>
+
+    </header>
+
+    <main class="dashboard">
+
+        <!-- COLUMNA IZQUIERDA -->
+        <section class="left-column">
+
+            <!-- ENCABEZADO DE COCINA -->
+            <div class="kitchen-heading">
+
+                <div class="chef-icon">♨</div>
+
+                <div>
+                    <h1>Cocina Inteligente</h1>
+                    <p>Controla tus dispositivos mediante gestos y sonidos.</p>
+                </div>
+
+                <div class="environment-badge">
+                    🍴 Ambiente de cocina
+                </div>
+
+            </div>
+
+            <!-- ESCENA VIRTUAL ANIMADA -->
+            <section class="kitchen-scene" id="kitchenScene">
+
+                <div class="scene-wall"></div>
+                <div class="scene-floor"></div>
+
+                <!-- VENTANA -->
+                <div class="scene-window">
+                    <div class="window-glass"></div>
+                    <div class="window-frame"></div>
+                    <div class="window-plant"></div>
+                </div>
+
+                <!-- ALACENAS SUPERIORES -->
+                <div class="upper-cabinets">
+                    <div class="cabinet-door"></div>
+                    <div class="cabinet-door"></div>
+                    <div class="cabinet-door"></div>
+                    <div class="cabinet-door"></div>
+                    <div class="cabinet-shelf">
+                        <span>🪴</span>
+                        <span>🏺</span>
+                        <span>🫙</span>
+                    </div>
+                </div>
+
+                <!-- REFRIGERADOR -->
+                <div class="refrigerator">
+                    <div class="fridge-top"></div>
+
+                    <div class="fridge-door fridge-left">
+                        <div class="fridge-handle"></div>
+                        <span class="water-dispenser">▣</span>
+                    </div>
+
+                    <div class="fridge-door fridge-right">
+                        <div class="fridge-handle"></div>
+                    </div>
+
+                    <div class="fridge-bottom"></div>
+                </div>
+
+                <!-- RESPALDO Y ENCIMERA -->
+                <div class="kitchen-backsplash"></div>
+
+                <div class="kitchen-counter">
+                    <div class="counter-drawer"></div>
+                    <div class="counter-drawer"></div>
+                    <div class="counter-cabinet"></div>
+                </div>
+
+                <!-- MICROONDAS -->
+                <div class="scene-microwave" id="sceneMicrowave">
+
+                    <div class="microwave-door">
+                        <div class="microwave-glass">
+                            <div class="microwave-plate"></div>
+                        </div>
+                    </div>
+
+                    <div class="microwave-controls">
+                        <span id="microwaveDisplay">00:00</span>
+                        <i></i>
+                        <i></i>
+                        <i></i>
+                    </div>
+
+                </div>
+
+                <!-- FREGADERO -->
+                <div class="kitchen-sink">
+                    <div class="sink-faucet"></div>
+                    <div class="sink-bowl"></div>
+                </div>
+
+                <!-- COCINA -->
+                <div class="cooking-area">
+                    <div class="burner burner-one"></div>
+                    <div class="burner burner-two"></div>
+                    <div class="burner burner-three"></div>
+                    <div class="burner burner-four"></div>
+                </div>
+
+                <!-- CAMPANA -->
+                <div class="kitchen-hood">
+                    <div></div>
+                    <span></span>
+                </div>
+
+                <!-- LAMPARAS -->
+                <div class="hanging-lamp lamp-one">
+                    <div class="lamp-wire"></div>
+                    <div class="lamp-shade"></div>
+                    <div class="lamp-glow"></div>
+                </div>
+
+                <div class="hanging-lamp lamp-two">
+                    <div class="lamp-wire"></div>
+                    <div class="lamp-shade"></div>
+                    <div class="lamp-glow"></div>
+                </div>
+
+                <div class="hanging-lamp lamp-three">
+                    <div class="lamp-wire"></div>
+                    <div class="lamp-shade"></div>
+                    <div class="lamp-glow"></div>
+                </div>
+
+                <!-- PLANTA -->
+                <div class="kitchen-plant">
+                    <div class="plant-leaves">🌿</div>
+                    <div class="plant-pot"></div>
+                </div>
+
+                <!-- PUERTA ANIMADA -->
+                <div class="scene-door-frame">
+                    <div class="scene-door" id="sceneDoor">
+                        <div class="door-panels">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                        <div class="door-handle"></div>
+                    </div>
+                </div>
+
+                <!-- ISLA CENTRAL -->
+                <div class="kitchen-island">
+                    <div class="island-top">
+                        <div class="fruit-bowl">
+                            🍎 🍊 🍋
+                        </div>
+                    </div>
+                    <div class="island-body">
+                        <div></div>
+                    </div>
+                </div>
+
+                <!-- SILLAS -->
+                <div class="kitchen-stool stool-one">
+                    <div class="stool-seat"></div>
+                    <div class="stool-leg"></div>
+                </div>
+
+                <div class="kitchen-stool stool-two">
+                    <div class="stool-seat"></div>
+                    <div class="stool-leg"></div>
+                </div>
+
+                <div class="kitchen-stool stool-three">
+                    <div class="stool-seat"></div>
+                    <div class="stool-leg"></div>
+                </div>
+
+                <!-- PRESENTACION DE ESCENA -->
+                <div class="scene-title">
+                    <span>SMART HOME ENVIRONMENT</span>
+                    <h2>Tu cocina inteligente</h2>
+                    <p>Un espacio conectado y automatizado.</p>
+                </div>
+
+                <div class="scene-status">
+                    <i></i> ESCENA VIRTUAL EN VIVO
+                </div>
+
+            </section>
+
+            <!-- DISPOSITIVOS -->
+            <section class="devices-section">
+
+                <div class="section-heading">
+
+                    <div class="heading-symbol">⚙</div>
+
+                    <div>
+                        <h2>Dispositivos de la cocina</h2>
+                        <p>Control y estado de tus artefactos.</p>
+                    </div>
+
+                </div>
+
+                <div class="devices-grid">
+
+                    <!-- LUZ -->
+                    <article class="device-card" data-device="light">
+
+                        <div class="device-illustration light-illustration">
+                            💡
+                        </div>
+
+                        <div class="device-information">
+
+                            <h3>Iluminación</h3>
+
+                            <p class="device-status">
+                                <i class="device-dot"></i>
+                                <strong id="lightState">Apagada</strong>
+                            </p>
+
+                            <button id="lightToggle" class="device-button">
+                                Encender luz
+                            </button>
+
+                        </div>
+
+                    </article>
+
+                    <!-- MICROONDAS -->
+                    <article class="device-card" data-device="microwave">
+
+                        <div class="device-illustration">
+                            🍽️
+                        </div>
+
+                        <div class="device-information">
+
+                            <h3>Microondas</h3>
+
+                            <p class="device-status">
+                                <i class="device-dot"></i>
+                                <strong id="microwaveState">Inactivo</strong>
+                            </p>
+
+                            <button id="microwaveToggle" class="device-button">
+                                Activar microondas
+                            </button>
+
+                        </div>
+
+                    </article>
+
+                    <!-- PUERTA -->
+                    <article class="device-card" data-device="door">
+
+                        <div class="device-illustration">
+                            🚪
+                        </div>
+
+                        <div class="device-information">
+
+                            <h3>Puerta</h3>
+
+                            <p class="device-status">
+                                <i class="device-dot"></i>
+                                <strong id="doorState">Cerrada</strong>
+                            </p>
+
+                            <button id="doorToggle" class="device-button">
+                                Abrir puerta
+                            </button>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+        </section>
+
+        <!-- COLUMNA DERECHA -->
+        <aside class="right-column">
+
+            <!-- GESTOS -->
+            <section class="control-card">
+
+                <div class="control-heading">
+
+                    <div class="control-icon">🎙</div>
+
+                    <div>
+                        <h2>Reconocimiento de gestos</h2>
+                        <p>MediaPipe Hands</p>
+                    </div>
+
+                    <span class="technology-tag">IA</span>
+
+                </div>
+
+                <div class="camera-container" id="cameraFrame">
+
+                    <video id="cameraVideo" autoplay playsinline muted></video>
+
+                    <canvas id="cameraCanvas"></canvas>
+
+                    <div class="camera-placeholder" id="cameraPlaceholder">
+                        <span>📷</span>
+                        <strong>Cámara desactivada</strong>
+                        <p>Activa la cámara para reconocer tus gestos.</p>
+                    </div>
+
+                    <div class="camera-corners"></div>
+
+                </div>
+
+                <div class="status-information">
+                    <i class="status-dot" id="cameraDot"></i>
+                    <span id="cameraStatus">Cámara desconectada</span>
+                </div>
+
+                <div class="camera-controls">
+
+                    <button id="startCameraBtn" class="blue-button">
+                        📹 Activar cámara
+                    </button>
+
+                    <button id="stopCameraBtn" class="blue-button stop-button" disabled>
+                        Detener cámara
+                    </button>
+
+                </div>
+
+                <div class="gesture-detection">
+                    <small>Gesto detectado:</small>
+                    <strong id="gestureResult">Esperando...</strong>
+                    <span id="gestureHint">Muestra tu mano a la cámara.</span>
+                </div>
+
+            </section>
+
+            <!-- AUDIO -->
+            <section class="control-card">
+
+                <div class="control-heading">
+
+                    <div class="control-icon">🎙</div>
+
+                    <div>
+                        <h2>Reconocimiento de sonido</h2>
+                        <p>Web Audio API</p>
+                    </div>
+
+                    <span class="technology-tag audio-tag">AUDIO</span>
+
+                </div>
+
+                <div class="audio-content">
+
+                    <div class="microphone-graphic">
+                        🎤
+                    </div>
+
+                    <div class="microphone-information">
+
+                        <div class="microphone-status">
+                            <i class="status-dot" id="audioDot"></i>
+
+                            <strong id="audioStatus">
+                                Micrófono desconectado
+                            </strong>
+                        </div>
+
+                        <p id="audioFeedback">
+                            👏 Escuchando aplausos...
+                        </p>
+
+                        <div class="audio-buttons">
+
+                            <button id="startMicBtn" class="blue-button">
+                                Activar micrófono
+                            </button>
+
+                            <button id="stopMicBtn" class="blue-button stop-button" disabled>
+                                Detener micrófono
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="sensitivity-container">
+
+                    <label for="clapSensitivity">Sensibilidad:</label>
+
+                    <input
+                        type="range"
+                        id="clapSensitivity"
+                        min="6"
+                        max="30"
+                        value="12"
+                    >
+
+                    <strong id="sensitivityValue">12%</strong>
+
+                </div>
+
+            </section>
+
+            <!-- HISTORIAL -->
+            <section class="control-card history-card">
+
+                <div class="control-heading">
+
+                    <div class="control-icon">◷</div>
+
+                    <div>
+                        <h2>Historial de acciones</h2>
+                        <p>Actividad de la cocina</p>
+                    </div>
+
+                    <span class="live-tag">LIVE</span>
+
+                </div>
+
+                <div class="history-list" id="historyList">
+
+                    <div class="empty-history">
+                        Todavía no hay acciones registradas.
+                    </div>
+
+                </div>
+
+            </section>
+
+        </aside>
+
+    </main>
+
+    <footer class="footer">
+        <span>⌂ SmartHome IA © 2026 | Módulo de Cocina</span>
+        <span>✦ Control inteligente mediante gestos y sonidos</span>
+    </footer>
+
+</div>
+
+</body>
+</html>
